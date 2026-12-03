@@ -4,7 +4,7 @@
 // Rule: a skill is linked to a course when a keyword appears in the course NAME,
 // or when at least two different keywords for that skill appear in its description / career text.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { matchers, nameOnlySkills } from '../src/import/skill-keywords.js';
+import { matchers, singleHitSkills, textOnlySkills } from '../src/import/skill-keywords.js';
 import { skills } from '../src/db/seed-data.js';
 
 const { courses } = JSON.parse(readFileSync('data/tvet-clean.json', 'utf8'));
@@ -19,11 +19,11 @@ for (const course of courses) {
   const name = `${course.name_ms} ${en.name_en ?? ''}`;
   const body = [course.description_ms, en.description_en, course.career_prospects_ms, en.career_prospects_en].filter(Boolean).join('\n');
   for (const [skillId, list] of Object.entries(matchers)) {
-    const nameHit = list.find(m => m.pattern.test(name));
+    const nameHit = textOnlySkills.has(skillId) ? null : list.find(m => m.pattern.test(name));
     const bodyHits = list.filter(m => m.pattern.test(body));
     // Keep word forms from different languages from counting twice: distinct stems only.
     const distinct = new Set(bodyHits.map(m => m.word));
-    if (nameHit || (!nameOnlySkills.has(skillId) && distinct.size >= 2)) {
+    if (nameHit || distinct.size >= (singleHitSkills.has(skillId) ? 1 : 2)) {
       rows.push({ course_id: course.id, skill_id: skillId, matched_by: nameHit ? 'keyword:name' : 'keyword:text' });
       if (!perCourse.has(course.id)) perCourse.set(course.id, []);
       perCourse.get(course.id).push(skillId);

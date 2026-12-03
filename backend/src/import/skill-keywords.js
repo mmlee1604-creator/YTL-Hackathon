@@ -3,16 +3,16 @@
 // "elektrikal". A trailing "!" means the whole word only (short terms like "sql", "css").
 // Edit freely, then re-run `node scripts/map-course-skills.mjs`.
 export const skillKeywords = {
-  excel: ['excel', 'spreadsheet', 'hamparan elektronik', 'microsoft office', 'ms office'],
+  excel: ['microsoft excel', 'ms excel', 'excel spreadsheet', 'spreadsheet', 'hamparan elektronik', 'microsoft office', 'ms office', 'microsoft', 'aplikasi komputer', 'computer application'],
   python: ['python', 'pengaturcaraan python'],
   sql: ['sql!', 'mysql', 'pangkalan data', 'database', 'postgresql'],
   'data-viz': ['visualisasi data', 'data visuali', 'dashboard', 'power bi', 'tableau', 'analitik data', 'data analy', 'analisis data'],
   web: ['html!', 'css!', 'laman web', 'web design', 'reka bentuk web', 'pembangunan web', 'web development', 'website', 'web developer'],
   javascript: ['javascript', 'node.js', 'react!', 'jquery'],
-  communication: ['komunikasi', 'communication', 'public speaking', 'pengucapan awam', 'presentation', 'pembentangan'],
-  teamwork: ['kerja berpasukan', 'kerja pasukan', 'teamwork', 'team work', 'berpasukan'],
-  troubleshoot: ['penyelesaian masalah', 'menyelesaikan masalah', 'troubleshoot', 'diagnos', 'mengesan kerosakan', 'pembaikan', 'repair'],
-  reporting: ['pelaporan', 'penyediaan laporan', 'menulis laporan', 'report writing', 'reporting', 'dokumentasi'],
+  communication: ['kemahiran komunikasi', 'communication skills', 'komunikasi berkesan', 'effective communication', 'communicate effectively', 'good communication', 'strong communication', 'teamwork and communication', 'kepimpinan, komunikasi', 'soft skills', 'kemahiran insaniah', 'public speaking', 'pengucapan awam', 'presentation skills', 'pembentangan'],
+  teamwork: ['kerja berpasukan', 'kerja pasukan', 'bekerja secara berpasukan', 'secara berpasukan', 'teamwork', 'team work', 'inclusive teams', 'member and leader in a team', 'technical team', 'team leader', 'work in a team', 'work as a team'],
+  troubleshoot: ['troubleshoot', 'penyelesaian masalah teknikal', 'menyelesaikan masalah', 'mengesan kerosakan', 'pengesanan kerosakan', 'analisa kerosakan', 'analisis kerosakan', 'diagnose', 'diagnosing', 'diagnosis', 'mendiagnosis', 'kerosakan', 'baikpulih', 'fault analysis', 'fault detection', 'fault finding', 'faulty', 'faults'],
+  reporting: ['pelaporan', 'penyediaan laporan', 'menyediakan laporan', 'menulis laporan', 'menjana laporan', 'laporan ujian', 'laporan pemeriksaan', 'report writing', 'write effective reports', 'effective reports', 'test report', 'inspection report', 'technical report', 'reports', 'reporting', 'dokumentasi', 'documentation'],
   marketing: ['pemasaran', 'marketing', 'media sosial', 'social media', 'jenama', 'branding', 'e-dagang', 'e-commerce'],
   content: ['penulisan kandungan', 'content writing', 'copywriting', 'penulisan kreatif', 'kandungan digital', 'penulisan', 'pembuatan video', 'multimedia'],
   tools: ['alat tangan', 'peralatan tangan', 'perkakas', 'hand tool', 'power tool', 'kerja bengkel', 'bengkel', 'pemesinan', 'machining', 'kimpalan', 'welding', 'pertukangan'],
@@ -23,9 +23,14 @@ export const skillKeywords = {
   networking: ['rangkaian komputer', 'rangkaian data', 'networking', 'computer network', 'ccna', 'cisco', 'tcp/ip', 'pentadbiran rangkaian', 'sistem rangkaian']
 };
 
-// General-purpose skills appear in almost every course description, so for these only the
-// course NAME counts. Specialist skills may also match on description/career text.
-export const nameOnlySkills = new Set(['communication', 'teamwork', 'troubleshoot']);
+// General-purpose skills are written in short phrases that are specific enough that ONE hit in the
+// description/career text is enough. Their keywords must not be bare words like 'komunikasi'
+// (which also names telecommunication courses). Other skills need two distinct keyword hits in the text.
+export const singleHitSkills = new Set(['excel', 'communication', 'teamwork', 'troubleshoot', 'reporting']);
+
+// Skills whose keywords are matched on the course NAME as well as text (all skills except soft skills,
+// where a course name rarely says anything about the skill).
+export const textOnlySkills = new Set(['communication', 'teamwork', 'reporting', 'excel']);
 
 const escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

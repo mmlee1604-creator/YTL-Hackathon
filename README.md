@@ -12,8 +12,8 @@
 
 [![Frontend](https://img.shields.io/badge/frontend-Next.js%2016%20·%20React%2019-e65536?style=flat-square)](frontend/)
 [![Backend](https://img.shields.io/badge/backend-Node%2024%20·%20Express%205%20·%20Supabase%20Postgres-087a63?style=flat-square)](backend/)
-[![Tests](https://img.shields.io/badge/tests-80%20passing-e5f5ed?style=flat-square&labelColor=087a63&color=087a63&logo=node.js&logoColor=e5f5ed)](backend/test/)
-[![AI](https://img.shields.io/badge/AI-rule%20engine%20%2B%20DeepSeek%20OCR%20%2B%20roadmap%20wording-173c35?style=flat-square)](backend/src/ai/)
+[![Tests](https://img.shields.io/badge/tests-87%20passing-e5f5ed?style=flat-square&labelColor=087a63&color=087a63&logo=node.js&logoColor=e5f5ed)](backend/test/)
+[![AI](https://img.shields.io/badge/AI-rule%20engine%20%2B%20ILMU%20%2B%20DeepSeek%20fallback-173c35?style=flat-square)](backend/src/ai/)
 
 > **Our mission:** to bridge the gap between education, skills development and employment in Malaysia,
 > so every Malaysian has a clearer, more accessible path towards a meaningful career.
@@ -148,11 +148,11 @@ flowchart LR
 
 | Step | What the AI does | In the app |
 |---|---|---|
-| **1 · Skills assessment** | Parses a signed-in user's resume and experience into evidence-backed competencies — including skills picked up from hobbies, informal work and self-teaching. | Resume upload → *Review your profile* (or explore with a demo profile) |
+| **1 · Skills assessment** | Uses ILMU to parse a resume and experience into evidence-backed competencies — including skills picked up from hobbies, informal work and self-teaching. | Resume upload → *Review your profile* (or explore with a demo profile) |
 | **2 · Career matching** | Ranks Malaysian career paths by fit and **explains why** each one suits the user, instead of just outputting a list. | *Explore Careers* with fit rings and plain-language reasoning |
 | **3 · Gap analysis** | Subtracts current evidence from the role's weighted requirements and orders what is missing by how much it matters. | *Skill Gap* with *Where to start* |
 | **4 · TVET recommendations** | Matches gaps to real Malaysian TVET programmes from the national TVET portal, searchable by state, qualification type and tuition status, showing the institutions that offer each one and linking to the official listing. | *Upskilling Hub* |
-| **5 · Career roadmap** | Builds a step-by-step plan across four phases, sized to the user's weekly study hours, and tracks completion. The biggest weighted skill gaps come first, and each gap links to a matching TVET course that respects the user's budget and state. DeepSeek then writes the wording and a short "why this task" for each step, and rule code keeps the structure, task IDs and courses fixed. | *My Roadmap* |
+| **5 · Career roadmap** | Builds a step-by-step plan across four phases, sized to the user's weekly study hours, and tracks completion. The biggest weighted skill gaps come first, and each gap links to a matching TVET course that respects the user's budget and state. ILMU then writes the wording and a short "why this task" for each step, and rule code keeps the structure, task IDs and courses fixed. | *My Roadmap* |
 
 ---
 
@@ -164,7 +164,7 @@ Every feature below exists in the running app, not just in the pitch.
   <thead><tr><th>#</th><th>Feature</th><th>Where it lives</th></tr></thead>
   <tbody>
     <tr><td>1</td><td><b>Resume upload</b> — drag-and-drop PDF or DOCX, validated client-side</td><td><code>#/upload</code></td></tr>
-    <tr><td>2</td><td><b>AI resume parser / profile builder</b> — education, experience, projects, certifications into an editable profile</td><td><code>POST /api/parse-resume</code> → <code>#/profile-review</code></td></tr>
+    <tr><td>2</td><td><b>AI resume parser / profile builder</b> (ILMU) — education, experience, projects, certifications into an editable profile</td><td><code>POST /api/parse-resume</code> → <code>#/profile-review</code></td></tr>
     <tr><td>3</td><td><b>Career preference setup</b> — interests, location, budget, weekly hours, learning mode, MBTI</td><td><code>#/profile</code></td></tr>
     <tr><td>4</td><td><b>Skills extraction and scoring</b> — every competency graded 0–5 against its evidence</td><td><code>#/skills</code></td></tr>
     <tr><td>5</td><td><b>Interactive skills dashboard</b> — hand-built SVG radar chart plus category bar meters, no charting library</td><td><code>#/skills</code></td></tr>
@@ -177,7 +177,7 @@ Every feature below exists in the running app, not just in the pitch.
     <tr><td>12</td><td><b>TVET programme recommender</b> — pathways scored by how many of your gaps they close</td><td><code>#/upskilling</code></td></tr>
     <tr><td>13</td><td><b>TVET course catalogue</b> — 476 programmes at 183 institutions from the national TVET portal (tvet.gov.my), loaded from Supabase</td><td>state and qualification filters</td></tr>
     <tr><td>14</td><td><b>Training directory</b> — English and Malay names, duration, offering institutions by state, tuition-free flag and a link to each official listing</td><td><code>#/upskilling</code> (search plus 5 filters, 24 results per page)</td></tr>
-    <tr><td>15</td><td><b>AI career roadmap</b> — four phases sized to your weekly hours, built around your largest skill gaps. Each gap is linked to a matching TVET course (budget, state, short course vs full qualification, unknown fee and mode stated as unknown). DeepSeek writes the task wording and a "why" line per task, validated against the rule-based plan, with an automatic rule-based fallback</td><td><code>#/roadmap</code></td></tr>
+    <tr><td>15</td><td><b>AI career roadmap</b> — four phases sized to your weekly hours, built around your largest skill gaps. Each gap is linked to a matching TVET course (budget, state, short course vs full qualification, unknown fee and mode stated as unknown). ILMU writes the task wording and a "why" line per task, validated against the rule-based plan, with an automatic rule-based fallback</td><td><code>#/roadmap</code></td></tr>
     <tr><td>16</td><td><b>Practical project recommender</b> — role-specific portfolio briefs generated for IT careers</td><td>roadmap phase 3</td></tr>
     <tr><td>17</td><td><b>Skills Atlas</b> — an interactive Malaysia-wide map of training supply, industry demand and the gap between them, in 2D and 3D</td><td><code>#/atlas</code></td></tr>
     <tr><td>18</td><td><b>Employer talent search</b> — the same matching engine, pointed the other way</td><td><code>/employer</code></td></tr>
@@ -213,20 +213,20 @@ Two personas carry the demo, chosen to sit on opposite sides of the TVET divide:
 ## 6. Architecture
 
 ```
-QodeFest/
+YTL-Hackathon/
 ├── frontend/          Next.js 16 app, static export, both demo sites
 │   ├── app/candidate/     job-seeker shell (header, sidebar, dialogs)
 │   ├── app/employer/      employer talent search
 │   └── public/js/         the SPA, API client (api.js, config.js), mock careers and skills, Skills Atlas
 ├── backend/           Express 5 API: Supabase Postgres for application data and the course catalogue
 │   ├── src/domain/        pure engine: scoring, roadmap, assessment, resume mapping
-│   ├── src/ai/            rule adapter · LLM adapter · DeepSeek OCR client · roadmap planner (roadmap-plan.js)
+│   ├── src/ai/            rule adapter · ILMU LLM adapter · ILMU resume client · DeepSeek OCR fallback · roadmap planner
 │   ├── src/routes/        thin HTTP layer
 │   ├── src/services/      catalogue cache (Supabase), journeys, training, profile
 │   ├── src/import/        cleaning and skill keywords for the course import
 │   ├── scripts/           import, translate and skill-mapping tools for the catalogue
 │   ├── supabase/          catalogue schema, application schema and generated seed SQL
-│   └── test/              80 tests, including prototype-parity assertions
+│   └── test/              87 tests, including prototype-parity assertions
 ├── slide deck/        the pitch deck (jom-kerja-lah.html)
 └── docs/screenshots/  the nine captures in section 2
 ```
@@ -241,11 +241,11 @@ flowchart TB
         R["routes"] --> S["services"] --> D["domain<br/>scoring · roadmap"]
         D --> DB[("Supabase Postgres<br/>profiles · journeys · reference data")]
         S --> SB[("Supabase<br/>TVET course catalogue")]
-        D --> AI["AI port<br/>rule | llm | deepseek (OCR, roadmap wording)"]
+        D --> AI["AI port<br/>rule | ILMU (resume, explanations, roadmap wording) | DeepSeek fallback"]
     end
     C -->|fetch| R
     E -.->|mirrors the same math| D
-    Q["DeepSeek OCR<br/>resume parsing"] --> AI
+    Q["ILMU API<br/>api.ilmu.ai/v1"] --> AI
 ```
 
 > [!IMPORTANT]
@@ -308,14 +308,27 @@ curl http://localhost:8787/api/health
 # {"data":{"status":"ok","db":"ok","catalogue":{"source":"supabase","courses":476,"loadedAt":"..."}}}
 ```
 
-Real resume parsing switches on automatically once `DEEPSEEK_API_KEY` is set in `.env`. Without a key,
-`POST /api/parse-resume` returns realistic sample data honestly flagged `"is_simulated": true`, so the
-flow is still demoable.
+Real resume parsing switches on automatically once `AI_API_KEY` (ILMU) is set in `.env`. Without a
+key, `POST /api/parse-resume` returns realistic sample data honestly flagged `"is_simulated": true`, so
+the flow is still demoable.
 
-Resume parsing uses [DeepSeek's official OCR API](https://api-docs.deepseek.com/api/ocr/)
-(`POST /v1/tools/ocr`), followed by a chat completion to produce the existing resume JSON.
-PDF and DOCX are supported. The OCR request creates no Files API resource to delete.
-OCR and structured extraction are two separately billed API calls.
+### How ILMU is used
+
+[ILMU](https://www.ilmu.ai/) is the project's primary AI provider. The backend calls its
+OpenAI-compatible `chat/completions` endpoint (`AI_BASE_URL`, default `https://api.ilmu.ai/v1`, model
+`ilmu-glm-5.3`) with a backend-only key that never reaches the browser.
+
+| Use | Where | What ILMU does |
+|---|---|---|
+| **Resume parsing** | `backend/src/ai/ilmu-resume.js` | The PDF/DOCX text is read locally, then ILMU maps it into the structured resume JSON (profile, education, experience, skills). The file is discarded afterwards. ILMU has no OCR endpoint, so scanned image-only PDFs are rejected with a clear message |
+| **Narrative assessment** | `backend/src/ai/llm-adapter.js`, `POST /api/ai/assessment` | Detects skills and interests from free text, limited to the known skill and interest IDs |
+| **Career match explanations** | `llm-adapter.js`, `GET /api/careers/:id`, `POST /api/ai/explain-match` | Writes the plain-language "Why this career fits you" |
+| **Roadmap wording** | `backend/src/ai/roadmap-plan.js` | Rewrites task text and adds a "why" line per task. Rule code keeps the structure, task IDs and courses |
+| **Course translation** | `backend/scripts/translate-courses.mjs` | Translates Malay TVET course text to English, cached in `backend/data/` |
+
+Every ILMU call has a timeout and falls back to the rule-based adapter on failure, so scoring and the
+roadmap structure never depend on the provider. [DeepSeek OCR](https://api-docs.deepseek.com/api/ocr/)
+is kept only as a fallback: it parses resumes when ILMU is not configured but `DEEPSEEK_API_KEY` is set.
 
 ### How the personalised roadmap is built
 
@@ -329,7 +342,7 @@ OCR and structured extraction are two separately billed API calls.
 3. **Task notes (deterministic).** Each course task states whether it is a short course or a full
    qualification, its duration, whether it is offered in the user's state, and that the fee or delivery mode
    is not listed when it is not. Each foundation task shows the user's level against the level needed.
-4. **Wording (AI, optional).** When `DEEPSEEK_API_KEY` is set, the backend sends DeepSeek only computed
+4. **Wording (AI, optional).** When ILMU is configured (`AI_API_KEY`), the backend sends ILMU only computed
    facts (target role, gaps, preferences, the shortlist with its database IDs; no name or email) and asks for
    JSON: a summary, one goal per phase, new wording for foundation, project, preparation and schedule tasks,
    and a "why" for every task. The reply is validated: unknown task IDs, markup, empty or over-long text are
@@ -339,11 +352,19 @@ OCR and structured extraction are two separately billed API calls.
    The page shows an **AI-written wording** chip when the AI text was used and **Simulated roadmap** when
    it was not.
 
-Set these values in `backend/.env` and restart the backend:
+Set these values in `backend/.env` and restart the backend. The `AI_*` settings configure ILMU; the
+`DEEPSEEK_*` settings are the fallback.
 
 | Variable | Default / purpose |
 |---|---|
-| `DEEPSEEK_API_KEY` | Your backend-only DeepSeek key; empty means simulated auto mode |
+| `AI_PROVIDER` | `ilmu` (default LLM provider), `openai` for another OpenAI-compatible endpoint, or `rule` for offline rules only |
+| `AI_API_KEY` | Your backend-only ILMU key; empty means simulated auto mode |
+| `AI_BASE_URL` | `https://api.ilmu.ai/v1` |
+| `AI_MODEL` | `ilmu-glm-5.3` |
+| `AI_TIMEOUT_MS` | `20000` per ILMU request, also the roadmap wording timeout |
+| `AI_RESUME_TIMEOUT_MS` | `90000` per resume extraction request |
+| `AI_RESUME_MAX_TEXT_CHARS` | `120000`; longer documents are rejected |
+| `DEEPSEEK_API_KEY` | Fallback only: used when ILMU is not configured |
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` (optional `/v1` suffix accepted) |
 | `DEEPSEEK_MODEL` | `deepseek-flash`, the text-to-JSON model after OCR |
 | `DEEPSEEK_OCR_PURPOSE` | `text_recognition`, or `rich_layout_recognition` |
@@ -352,9 +373,7 @@ Set these values in `backend/.env` and restart the backend:
 | `DEEPSEEK_PLAN_TIMEOUT_MS` | `25000` for the roadmap wording step; on timeout the rule-based roadmap is used |
 | `DEEPSEEK_MAX_TEXT_CHARS` | `120000`; longer recognition results are rejected |
 
-These replace the old `DASHSCOPE_API_KEY` and `QWEN_*` settings. Use `?mode=live` to
-require real extraction; missing credentials and provider failures return errors.
-The independent `AI_*` settings still control narrative assessment and career explanations.
+Use `?mode=live` to require real extraction; missing credentials and provider failures return errors.
 Demo profile uploads remain simulated and never send a file. Guests and signed-in candidates can
 send a PDF/DOCX to `POST /api/parse-resume?mode=live` without requiring an account; extracted
 profile details and skills are saved to that session, and the original file is not retained.
@@ -399,8 +418,8 @@ npm run supabase:seed:generate
    `https://your-frontend.vercel.app/candidate` to the allowed redirect URLs. Choose whether email
    confirmation is required in the Supabase Auth settings.
 3. Deploy the repository's `render.yaml` blueprint. In Render, set `DATABASE_URL`,
-   `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` to the Supabase values. Set `DEEPSEEK_API_KEY`
-   to enable real resume parsing and the AI roadmap wording (without it the API still works and returns the rule-based roadmap). `FRONTEND_ORIGIN` defaults to the production Vercel site; add
+   `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` to the Supabase values. Set `AI_PROVIDER=ilmu`, `AI_API_KEY`,
+   `AI_BASE_URL` and `AI_MODEL` to enable ILMU resume parsing, career explanations and AI roadmap wording (without a key the API still works and returns the rule-based roadmap). `FRONTEND_ORIGIN` defaults to the production Vercel site; add
    preview or custom frontend origins as needed. Do not expose the database URL or service-role
    key to the browser.
 4. Create a Vercel project rooted at `frontend/`. Set `NEXT_PUBLIC_SUPABASE_URL` and
@@ -414,7 +433,7 @@ npm run supabase:seed:generate
 Candidate accounts use Supabase email/password authentication and receive their own profile,
 skills, preferences and roadmap. The original resume is sent to the backend for extraction and is
 not stored; the extracted profile and skills are saved to the account. Live resume parsing requires
-`DEEPSEEK_API_KEY`. If email confirmation is enabled, users must confirm their email before signing
+`AI_API_KEY` (ILMU) or, as a fallback, `DEEPSEEK_API_KEY`. If email confirmation is enabled, users must confirm their email before signing
 in.
 
 For Vercel preview deployments, add their origins to the comma-separated `FRONTEND_ORIGIN` allowlist
@@ -429,7 +448,7 @@ To load the catalogue into a new Supabase project:
 ```bash
 node --env-file=.env scripts/import-courses.mjs               # dry run: clean, merge, report
 node --env-file=.env scripts/import-courses.mjs --write       # upsert institutions, courses, offerings
-node --env-file=.env scripts/translate-courses.mjs            # DeepSeek Malay -> English, cached in data/
+node --env-file=.env scripts/translate-courses.mjs            # ILMU Malay -> English, cached in data/
 node --env-file=.env scripts/translate-courses.mjs --write    # save the translations
 node --env-file=.env scripts/map-course-skills.mjs            # dry run: keyword report
 node --env-file=.env scripts/map-course-skills.mjs --write    # save course -> skill links
@@ -598,8 +617,9 @@ programmes last months or years, far longer than the training phase.
 | Adapter | Role |
 |---|---|
 | `rule-adapter` | default, offline, deterministic — alias and keyword extraction with confidence scores |
-| `llm-adapter` | optional OpenAI-compatible narrative assessment and match explanation, 8s timeout, falls back to rules on any failure |
-| `deepseek-ocr` | Official DeepSeek OCR for PDF/DOCX text recognition, followed by `deepseek-flash` for structured resume JSON; no Files API resource is created |
+| `llm-adapter` | **ILMU** (OpenAI-compatible) narrative assessment, match explanation and roadmap wording; times out and falls back to rules on any failure |
+| `ilmu-resume` | **ILMU** resume parsing: PDF/DOCX text is read locally, then mapped to structured resume JSON. No OCR, so scanned PDFs are rejected |
+| `deepseek-ocr` | Fallback when ILMU is not configured: DeepSeek OCR for PDF/DOCX text recognition, then `deepseek-flash` for structured resume JSON |
 
 Intelligence sits behind a port, so scoring never blocks on a provider and no adapter can corrupt a
 roadmap. The planned next signal is **semantic skill matching with Sentence Transformers**
@@ -667,7 +687,7 @@ memory, so nothing personal is uploaded during the demo.
 cd backend && npm test
 ```
 
-**84 tests, 0 failures.** They run against in-memory SQLite and a built-in 10-course fixture (never a live Supabase project) and cover behavior that could otherwise drift
+**87 tests, 0 failures.** They run against in-memory SQLite and a built-in 10-course fixture (never a live Supabase project) and cover behavior that could otherwise drift
 silently:
 
 | Suite | Guards |
@@ -676,6 +696,7 @@ silently:
 | `roadmap.test.js` | week formula at 3/5/8 hours, fallback tasks, stable IDs, skill-priority course order, saved-course union, completions preserved on regeneration, orphan pruning |
 | `seed.test.js` | idempotent reruns, weights sum to 1, foreign-key integrity, expected catalogue counts |
 | `api.test.js` + `parse-resume.test.js` + `migrate.test.js` | demo and Supabase auth, account isolation, migration preservation, upload validation and account resume parsing |
+| `ilmu-resume.test.js` | ILMU chat-completions request, local PDF/DOCX text extraction, unreadable documents rejected before any call, busy/unavailable/incomplete provider errors (mocked; no paid API calls) |
 | `deepseek-ocr.test.js` | PDF/DOCX multipart OCR, structured extraction, environment settings, provider errors and incomplete output (mocked provider; no paid API calls) |
 | `import-tvet.test.js` | schema migration preserves references, imports are repeatable and atomic, missing data stays unknown, imported course shapes work in training and roadmaps using an injected test catalogue |
 
@@ -703,7 +724,7 @@ whitelist, SHA-256-hashed bearer tokens, Zod validation with unknown keys stripp
 | Styling | own design system + Tailwind CDN | the CSS carries the identity; utilities for speed |
 | Backend | Node 24 · Express 5 · Zod | same language as the frontend |
 | Database | Supabase Postgres for application state and the course catalogue | durable shared data; backend-only database credentials |
-| AI | rule engine → OpenAI-compatible → DeepSeek OCR + `deepseek-flash` (resume parsing and roadmap wording) | offline-first, live when a key exists |
+| AI | rule engine → **ILMU** `ilmu-glm-5.3` (resume parsing, explanations, roadmap wording, course translation) → DeepSeek OCR fallback | offline-first, live when a key exists |
 | Tests | `node:test` | no runner to install |
 
 Brand palette, for reference: paper `#f5f3ec`, ink `#173c35`, teal `#087a63`, accent `#e65536`, route orange `#f97316`.
@@ -717,7 +738,7 @@ The pitch is stronger when the numbers are trustworthy, so the boundaries are st
 - **The course catalogue is a sample of real listings.** It holds the first 1,000 of about 21,600 programmes on the TVET portal, so coverage is partial. Intake dates, fees, eligibility and recognition must be confirmed with each institution. The export has no prices, so `fee` is `0` only where tuition is explicitly free and otherwise unknown. English text is machine-translated from Malay and has not been proofread.
 - **The catalogue skews technical.** Almost no programme teaches Excel, Python, JavaScript or reporting, so data and business careers get weak course recommendations, while automotive, electrical and mechanical roles get many. About half of the programmes match none of the 18 skills (for example bricklaying or fashion) and appear only in search. Skill links come from keyword matching, so a few are wrong.
 - **Programmes are long.** Most last 1.5 to 3 years, not the weeks the original roadmap assumed, and the export has no delivery mode, so every programme is treated as on-campus. The roadmap now labels each course as a short course or a full qualification and prefers shorter options, but its four phases still last only a few weeks, so a diploma task covers choosing and applying, not completing it.
-- **AI roadmap wording is not fact-checked.** The prompt limits DeepSeek to the supplied facts and the reply is validated for structure, task IDs and length, but the free-text "why" lines cannot be verified automatically, which is why the page labels them as AI-written. Roadmaps generated before this feature keep their rule-based text until regenerated.
+- **AI roadmap wording is not fact-checked.** The prompt limits ILMU to the supplied facts and the reply is validated for structure, task IDs and length, but the free-text "why" lines cannot be verified automatically, which is why the page labels them as AI-written. Roadmaps generated before this feature keep their rule-based text until regenerated.
 - **Some skill links are wrong.** Keyword matching can attach a course because of a shared word, for example a soft skill such as Communication matching an engineering diploma with "Komunikasi" in its name. Soft skills (teamwork, troubleshooting) rarely match a course at all, and the roadmap then says that no matching TVET course exists yet.
 - **Compatibility weights (85/15) and requirement levels are illustrative**, chosen to be defensible rather than derived from a validated labour-market model.
 - **Holland Code is self-reported.** Picks are saved with the Supabase profile, but role codes remain illustrative approximations rather than an official O*NET lookup, and the 70/15/15 weighting is a design choice. The external O*NET test is English only and its result is entered by hand.

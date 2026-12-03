@@ -17,5 +17,13 @@ services:
         sync: false
       - key: DEEPSEEK_API_KEY
         sync: false
+      - key: AI_PROVIDER
+        value: ilmu
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_BASE_URL
+        value: https://api.ilmu.ai/v1
+      - key: AI_MODEL
+        value: ilmu-glm-5.3
       - key: FRONTEND_ORIGIN
         value: https://jomworklah-two.vercel.app

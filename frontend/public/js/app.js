@@ -612,7 +612,7 @@ function uploadView() {
       </div>
       <p id="processing-message" class="loading-message" role="status" ${state.processing ? '' : 'hidden'}>${state.processing ? (accountMode || guestMode ? 'Analysing your resume securely…' : 'Demo simulation · Preparing a sample skills profile…') : ''}</p>
     </section>
-    <div id="upload-note">${notice(accountMode ? 'Your resume is sent to our backend and DeepSeek for extraction, then discarded. Extracted profile details and skills are saved to your account; the original file is not stored.' : guestMode ? 'No account is required. Extracted profile details and skills are saved to this guest session. The original file is discarded after parsing.' : 'The demo uses a prewritten sample profile. Choosing a file shares its name and size with this page for this session.', 'lock')}</div>
+    <div id="upload-note">${notice(accountMode ? 'Your resume is sent to our backend and ILMU for extraction, then discarded. Extracted profile details and skills are saved to your account; the original file is not stored.' : guestMode ? 'No account is required. Extracted profile details and skills are saved to this guest session. The original file is discarded after parsing.' : 'The demo uses a prewritten sample profile. Choosing a file shares its name and size with this page for this session.', 'lock')}</div>
   </div>`;
 }
 
@@ -966,6 +966,33 @@ function roleDetails(id) {
   </div><div class="modal-actions">${button('Close', 'close', { style: 'secondary' })}${targetJob()?.id === id ? goButton('View Skill Gap', 'gap') : button('Choose as Target', 'target', { value: id, mark: 'arrow' })}</div>`);
 }
 
+// "Why this career fits you": text from GET /careers/:id (written by the ILMU adapter, or the rule-based fallback).
+const fitExplanations = {};
+const fitKey = job => [state.persona, job.id, JSON.stringify(profile().scores)].join('|');
+function fitExplanationPanel(job) {
+  const entry = fitExplanations[fitKey(job)];
+  const body = !entry || entry.status === 'loading'
+    ? '<p>Writing your explanation…</p>'
+    : entry.status === 'error'
+      ? '<p>The explanation is not available right now. The skill gaps below still apply.</p>'
+      : `<p>${escapeHTML(entry.text)}</p>`;
+  return `<section class="panel dashboard-panel" aria-live="polite"><h2>Why this career fits you</h2>${body}</section>`;
+}
+function loadFitExplanation() {
+  const job = targetJob();
+  if (!job) return;
+  const key = fitKey(job);
+  if (fitExplanations[key]) return;
+  fitExplanations[key] = { status: 'loading' };
+  call('get', '/careers/' + encodeURIComponent(job.id)).then(({ data }) => {
+    const text = typeof data?.explanation === 'string' ? data.explanation.trim() : '';
+    fitExplanations[key] = text ? { status: 'done', text } : { status: 'error' };
+  }).catch(() => {
+    fitExplanations[key] = { status: 'error' };
+  }).then(() => {
+    if (state.view === 'gap' && fitKey(job) === key) draw();
+  });
+}
 function gapView() {
   const job = targetJob();
   if (!job) return `${title('Skill gap analysis', 'Skill gaps for your target career', '')}${emptyState('target', 'Choose a target career', 'Pick a career to compare your current evidence with the role’s sample requirements.', goButton('Explore Careers', 'careers'))}`;
@@ -984,6 +1011,7 @@ function gapView() {
         <div class="pair-bars"><div><span class="sr-only">Current evidence</span>${bar(item.current)}<span>${item.current} / 5</span></div><div><span class="sr-only">Target requirement</span>${bar(item.level, 5, 'bar-neutral')}<span>${item.level} / 5</span></div></div>
         <p>${item.gap ? 'The sample role calls for ' + item.gap + (item.gap === 1 ? ' more point' : ' more points') + ' of evidence.' : 'Your sample evidence covers this requirement.'}</p></li>`).join('')}</ol>
     </section>
+    ${fitExplanationPanel(job)}
     <section class="panel dashboard-panel priority-panel"><h2>${priorities.length ? 'Where to start' : 'Your sample evidence covers this role'}</h2>
       ${priorities.length ? `<p>Ordered by the evidence gap and the skill’s importance in the sample role.</p><ol class="priority-list">${priorities.map(item => `<li>${skillName(item.skillId)}</li>`).join('')}</ol>${button('Find Training for These Gaps', 'gap-training', { mark: 'arrow' })}` : `<p>Use your learning plan to practise portfolio and interview preparation.</p>${goButton('My Roadmap', 'roadmap')}`}
     </section>`;
@@ -1238,6 +1266,7 @@ function draw() {
   main.innerHTML = views[state.view]();
   if (state.view === 'careers') updateCareerResults();
   if (state.view === 'upskilling') updateTrainingResults();
+  if (state.view === 'gap') loadFitExplanation();
   if (state.view === 'atlas' && window.SkillsAtlas) {
     window.SkillsAtlas.mount(byId('skills-atlas'), { location: profile().location });
   }

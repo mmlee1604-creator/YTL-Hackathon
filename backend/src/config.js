@@ -30,9 +30,11 @@ export function loadConfig(env = process.env) {
     ai: {
       provider: (env.AI_PROVIDER || 'rule').toLowerCase(),
       apiKey: env.AI_API_KEY || '',
-      baseUrl: env.AI_BASE_URL || 'https://api.openai.com/v1',
-      model: env.AI_MODEL || '',
-      timeoutMs: toInt(env.AI_TIMEOUT_MS, 8000)
+      baseUrl: env.AI_BASE_URL || 'https://api.ilmu.ai/v1',
+      model: env.AI_MODEL || 'ilmu-glm-5.3',
+      timeoutMs: toInt(env.AI_TIMEOUT_MS, 20000),
+      resumeTimeoutMs: toInt(env.AI_RESUME_TIMEOUT_MS, 90000),
+      resumeMaxTextChars: toInt(env.AI_RESUME_MAX_TEXT_CHARS, 120000)
     },
     deepseek: {
       apiKey: env.DEEPSEEK_API_KEY || '',

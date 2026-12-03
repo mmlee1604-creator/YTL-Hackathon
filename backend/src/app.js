@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import express, { Router } from 'express';
-import { createAiAdapter } from './ai/index.js';
+import { createAiAdapter, llmEnabled } from './ai/index.js';
+import { createIlmuResumeClient } from './ai/ilmu-resume.js';
 import { createDeepSeekOcrClient } from './ai/deepseek-ocr.js';
 import { requireAuth } from './middleware/auth.js';
 import { errorHandler, AppError } from './middleware/errors.js';
@@ -58,8 +59,15 @@ export function createApp({
   config,
   supabaseAuth = null,
   ai = createAiAdapter(config),
-  deepseek = config.deepseek.apiKey ? createDeepSeekOcrClient(config.deepseek) : null,
-  roadmapPlanner = deepseek ? createRoadmapPlanner(deepseek, { timeoutMs: config.deepseek.planTimeoutMs }) : null
+  // Resume parsing: ILMU when the LLM is configured, otherwise DeepSeek OCR if its key is set.
+  deepseek = llmEnabled(config)
+    ? createIlmuResumeClient(config.ai)
+    : (config.deepseek.apiKey ? createDeepSeekOcrClient(config.deepseek) : null),
+  // The roadmap text is written by ILMU when the LLM adapter is active, otherwise by DeepSeek if configured.
+  // Resume parsing stays on DeepSeek either way.
+  roadmapPlanner = typeof ai.completeJson === 'function'
+    ? createRoadmapPlanner(ai, { timeoutMs: Math.max(config.deepseek.planTimeoutMs, config.ai.timeoutMs) })
+    : (typeof deepseek?.completeJson === 'function' ? createRoadmapPlanner(deepseek, { timeoutMs: config.deepseek.planTimeoutMs }) : null)
 }) {
   const app = express();
   app.locals.db = db;

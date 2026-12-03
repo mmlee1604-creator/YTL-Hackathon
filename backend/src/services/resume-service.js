@@ -60,7 +60,7 @@ async function applyExtraction(db, userId, resume, persist) {
 export async function parseResume({ db, deepseek, userId, file, mode = 'auto', persist = true }) {
   const simulated = mode === 'simulate' || (mode === 'auto' && !deepseek);
   if (!simulated && !deepseek) {
-    throw new AppError(503, 'AI_NOT_CONFIGURED', 'Live resume parsing needs DEEPSEEK_API_KEY. Set it or use ?mode=simulate.');
+    throw new AppError(503, 'AI_NOT_CONFIGURED', 'Live resume parsing needs AI_API_KEY (ILMU) or DEEPSEEK_API_KEY. Set one or use ?mode=simulate.');
   }
 
   const resume = simulated ? validateExtraction(sampleResume()) : await extractWithDeepSeek(deepseek, file);
@@ -70,7 +70,7 @@ export async function parseResume({ db, deepseek, userId, file, mode = 'auto', p
 
   return {
     file: { name: file.filename, size: file.size, mimetype: file.mimetype },
-    provider: simulated ? 'simulated' : 'deepseek',
+    provider: simulated ? 'simulated' : (deepseek.provider ?? 'deepseek'),
     model: simulated ? null : deepseek.model,
     is_simulated: simulated,
     resume,

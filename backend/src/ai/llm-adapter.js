@@ -1,20 +1,21 @@
 export function createLlmAdapter(config, fallback) {
   const endpoint = `${config.baseUrl.replace(/\/$/, '')}/chat/completions`;
 
-  async function chat(prompt, { json = false } = {}) {
+  async function chat(prompt, { json = false, system = 'You are a careers assistant for Malaysian jobseekers. Be concise and factual.', temperature = 0.2, maxTokens, timeoutMs = config.timeoutMs } = {}) {
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         authorization: `Bearer ${config.apiKey}`
       },
-      signal: AbortSignal.timeout(config.timeoutMs),
+      signal: AbortSignal.timeout(timeoutMs),
       body: JSON.stringify({
         model: config.model,
-        temperature: 0.2,
+        temperature,
+        ...(maxTokens ? { max_tokens: maxTokens } : {}),
         ...(json ? { response_format: { type: 'json_object' } } : {}),
         messages: [
-          { role: 'system', content: 'You are a careers assistant for Malaysian jobseekers. Be concise and factual.' },
+          { role: 'system', content: system },
           { role: 'user', content: prompt }
         ]
       })
@@ -24,10 +25,18 @@ export function createLlmAdapter(config, fallback) {
     const payload = await response.json();
     const content = payload?.choices?.[0]?.message?.content;
     if (typeof content !== 'string' || !content.trim()) throw new Error('AI provider returned an empty response');
+    if (json && payload.choices[0].finish_reason === 'length') throw new Error('AI provider cut the answer short');
     return content;
   }
 
   return {
+    // Generic structured completion for server-built prompts (used by the roadmap planner). Throws on any failure.
+    async completeJson({ system, user, maxTokens = 3000, timeoutMs }) {
+      const content = await chat(user, { json: true, system, temperature: 0.3, maxTokens, timeoutMs });
+      const parsed = JSON.parse(content.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('AI provider returned a non-object answer');
+      return parsed;
+    },
     async analyzeNarrative({ narrative, skills, interests }) {
       const skillIds = skills.map(skill => skill.id).join(', ');
       const interestIds = interests.map(interest => interest.id).join(', ');

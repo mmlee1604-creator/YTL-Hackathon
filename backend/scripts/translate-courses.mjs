@@ -1,4 +1,5 @@
-// Translate Malay course text to English with DeepSeek. Results are cached locally:
+// Translate Malay course text to English with ILMU (needs AI_API_KEY; optional AI_BASE_URL, AI_MODEL).
+// Results are cached locally:
 //   node --env-file=.env scripts/translate-courses.mjs --limit 5   -> small test run
 //   node --env-file=.env scripts/translate-courses.mjs             -> everything missing (resumable)
 //   node --env-file=.env scripts/translate-courses.mjs --write     -> save cache into Supabase
@@ -19,8 +20,8 @@ const { courses } = JSON.parse(readFileSync(CLEAN, 'utf8'));
 const cache = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : {};
 const save = () => writeFileSync(CACHE, JSON.stringify(cache, null, 2));
 
-const baseUrl = (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').replace(/\/+$/, '').replace(/\/v1$/, '');
-const model = process.env.DEEPSEEK_MODEL || 'deepseek-flash';
+const baseUrl = (process.env.AI_BASE_URL || 'https://api.ilmu.ai/v1').replace(/\/+$/, '');
+const model = process.env.AI_MODEL || 'ilmu-glm-5.3';
 
 const SYSTEM = `You translate Malaysian TVET (technical and vocational) course information from Malay to English.
 Rules:
@@ -35,9 +36,9 @@ async function translateBatch(batch, attempt = 1) {
   try {
     const response = await fetch(`${baseUrl}/chat/completions`, {
       method: 'POST',
-      headers: { authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`, 'content-type': 'application/json' },
+      headers: { authorization: `Bearer ${process.env.AI_API_KEY}`, 'content-type': 'application/json' },
       body: JSON.stringify({
-        model, temperature: 0, thinking: { type: 'disabled' },
+        model, temperature: 0,
         response_format: { type: 'json_object' }, max_tokens: 8192,
         messages: [
           { role: 'system', content: SYSTEM },

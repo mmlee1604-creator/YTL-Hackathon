@@ -97,8 +97,15 @@ const state = {
   }])),
   file: null, uploadFile: null, fileError: '', processing: false, generation: false,
   skillCategory: 'All', radarSkill: null, careerSearch: '', careerCategory: 'All', careerSort: 'match',
-  training: { view: 'suggested', skill: 'All', level: 'All', search: '', limit: 24, location: 'All', budget: 'All', sort: 'relevance' }
+  training: { view: 'suggested', skill: 'All', level: 'All', search: '', limit: 24, location: 'All', budget: 'All', sort: 'relevance' },
+  // Course text (name, description, career prospects) is Malay on the TVET portal and machine-translated
+  // to English. English is the default; users can switch to the original Malay.
+  courseLang: localStorage.getItem('jkl-course-lang') === 'ms' ? 'ms' : 'en'
 };
+const isMalay = () => state.courseLang === 'ms';
+// Falls back to the other language when the Malay original is missing.
+const courseTitle = course => (isMalay() && course.titleMs) || course.title;
+const courseLangToggle = () => `<div class="filter-chips view-filters" role="group" aria-label="Course text language"><span class="label">Course text</span>${[['en', 'English'], ['ms', 'Bahasa Melayu']].map(([value, label]) => button(label, 'course-lang', { style: 'filter', value, attrs: `aria-pressed="${state.courseLang === value}"${value === 'ms' ? ' lang="ms"' : ''}` })).join('')}</div>`;
 
 const profile = () => state.profiles[state.persona];
 const journey = () => journeys[state.persona];
@@ -1022,9 +1029,9 @@ function providerLink(course) {
 }
 
 function courseCard(course) {
+  const malay = course.titleMs && course.titleMs.toLowerCase() !== course.title.toLowerCase() ? `<p class="course-type" lang="ms">${escapeHTML(course.titleMs)}</p>` : '';
   const level = courseLevel(course);
   const fee = course.fee === 0 ? 'Tuition-free at some institutions' : 'Fee · check the institution';
-  const malay = course.titleMs && course.titleMs.toLowerCase() !== course.title.toLowerCase() ? `<p class="course-type">${escapeHTML(course.titleMs)}</p>` : '';
   return `<article class="panel course-card">
     <div class="card-top"><span class="tile-icon">${icon('book', 22)}</span>${course.relevance ? chip('Suggested for your gap', true) : ''}</div>
     <p class="label">${escapeHTML(level || 'TVET programme')}${course.code ? ' · ' + escapeHTML(course.code) : ''}</p><h2>${escapeHTML(course.title)}</h2>${malay}
@@ -1046,21 +1053,25 @@ function addCourseButton(course) {
 
 function courseDetailBody(course, detail) {
   const full = detail || course;
-  const text = (value, fallback) => value ? `<div style="max-height:240px;overflow:auto">${richText(value)}</div>` : `<p>${fallback}</p>`;
+  const text = (en, msValue, fallback) => {
+    const useMs = isMalay() && msValue;
+    const value = useMs ? msValue : en;
+    return value ? `<div style="max-height:240px;overflow:auto"${useMs ? ' lang="ms"' : ''}>${richText(value)}</div>` : `<p>${fallback}</p>`;
+  };
   const offerings = (full.offerings || []).map(offering => {
     const place = [offering.institution?.name, offering.institution?.state].filter(Boolean).join(' · ');
     const extra = [offering.durationText, offering.feeFree ? 'Tuition free' : ''].filter(Boolean).join(' · ');
     const address = detail && offering.institution?.address ? `<br><small>${escapeHTML(offering.institution.address.replace(/\s*\n\s*/g, ', '))}</small>` : '';
     return `<li><strong>${escapeHTML(place || 'Institution')}</strong>${extra ? ' · ' + escapeHTML(extra) : ''}${address}${offering.courseUrl ? ` · <a href="${escapeHTML(offering.courseUrl)}" target="_blank" rel="noopener noreferrer">Listing</a>` : ''}</li>`;
   }).join('');
-  const malay = course.titleMs && course.titleMs.toLowerCase() !== course.title.toLowerCase() ? `<p><em>${escapeHTML(course.titleMs)}</em></p>` : '';
+    const malay = !isMalay() && course.titleMs && course.titleMs.toLowerCase() !== course.title.toLowerCase() ? `<p lang="ms"><em>${escapeHTML(course.titleMs)}</em></p>` : '';
   return `<div class="modal-body"><p class="label">${escapeHTML([courseLevel(course), course.code].filter(Boolean).join(' · ') || 'TVET programme')}</p>${malay}
-    <h3>About this programme</h3>${detail ? text(detail.description, 'The portal does not publish a description for this programme.') : '<p>Loading details…</p>'}
-    <h3>Career prospects</h3>${detail ? text(detail.careerProspects, 'Career prospects are not published for this programme.') : '<p>Loading details…</p>'}
+    ${courseLangToggle()}<h3>About this programme</h3>${detail ? text(detail.description, detail.descriptionMs, 'The portal does not publish a description for this programme.') : '<p>Loading details…</p>'}
+    <h3>Career prospects</h3>${detail ? text(detail.careerProspects, detail.careerProspectsMs, 'Career prospects are not published for this programme.') : '<p>Loading details…</p>'}
     <h3>Skills addressed</h3><div class="chips">${course.skillIds.length ? course.skillIds.map(item => chip(skillName(item))).join('') : '<span>No matching skills in this demo.</span>'}</div>
     <h3>Duration</h3><p>${escapeHTML(courseDuration(course) || 'Varies by institution')}</p>
     <h3>Where it is offered (${(full.offerings || []).length})</h3><ul style="max-height:260px;overflow:auto;padding-left:1.1rem">${offerings || '<li>No institution listed.</li>'}</ul>
-    ${notice('Data comes from the TVET Malaysia portal. English text is machine-translated from Malay. Check intake dates, fees and eligibility with the institution.')}
+    ${notice('Data comes from the TVET Malaysia portal. ' + (isMalay() ? 'Text is shown in the original Malay.' : 'English text is machine-translated from Malay.') + ' Check intake dates, fees and eligibility with the institution.')}
   </div><div class="modal-actions">${providerLink(course)}${addCourseButton(course)}</div>`;
 }
 
@@ -1068,7 +1079,7 @@ function courseDetails(id) {
   const course = courseIndex[id];
   if (!course) return;
   const show = detail => {
-    openModal(escapeHTML(course.title), courseDetailBody(course, detail));
+    openModal(escapeHTML(courseTitle(course)), courseDetailBody(course, detail));
     modal.dataset.course = id;
   };
   show(courseDetailCache[id] || null);
@@ -1736,6 +1747,16 @@ const actions = {
     state.training.limit = 24;
     draw();
     main.querySelector('[data-action="training-view"][aria-pressed="true"]').focus({ preventScroll: true });
+  },
+  'course-lang'(value) {
+    state.courseLang = value === 'ms' ? 'ms' : 'en';
+    try { localStorage.setItem('jkl-course-lang', state.courseLang); } catch { /* storage unavailable */ }
+    if (modal.open && modal.dataset.course) {
+      const id = modal.dataset.course;
+      openModal(escapeHTML(courseTitle(courseIndex[id])), courseDetailBody(courseIndex[id], courseDetailCache[id] || null));
+      modal.dataset.course = id;
+      modal.querySelector('[data-action="course-lang"][aria-pressed="true"]')?.focus({ preventScroll: true });
+    }
   },
   'clear-training'() {
     resetTraining('all');

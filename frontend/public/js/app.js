@@ -280,6 +280,18 @@ const levelLabels = {
 const courseIn = (course, location) => (course.locations || [course.location]).includes(location);
 const courseLevel = course => levelLabels[course.levelGroup] || '';
 const richText = text => escapeHTML(text).replace(/\n/g, '<br>');
+// Display-only: portal text keeps hard line wraps from the source PDF. Join wrapped lines into paragraphs and keep numbered/bulleted items on their own line.
+function readingParagraphs(text) {
+  const blocks = [];
+  String(text).split(/\r?\n/).forEach(raw => {
+    const line = raw.trim();
+    if (!line) { blocks.push(null); return; }
+    const last = blocks[blocks.length - 1];
+    if (typeof last !== 'string' || /^(\d+[.)]|[-•*])\s/.test(line)) blocks.push(line);
+    else blocks[blocks.length - 1] = last + ' ' + line;
+  });
+  return blocks.filter(Boolean).map(block => `<p>${escapeHTML(block)}</p>`).join('');
+}
 
 function formatWeeks(weeks) {
   if (!weeks) return '';
@@ -963,11 +975,11 @@ function careersView() {
 function roleDetails(id) {
   const job = jobIndex[id];
   openModal(job.title, `<div class="modal-body">
-    <div class="section-head"><p class="label">${job.sector}</p>${fitRing(compatibility(job))}</div><p>${job.summary}</p>
-    <h3>Typical responsibilities</h3><ul>${job.responsibilities.map(item => `<li>${item}</li>`).join('')}</ul>
-    <h3>Sample skill requirements</h3><div class="mini-requirements">${job.requirements.map(item => `<div><span>${skillName(item.skillId)}</span><strong>${item.level} / 5</strong></div>`).join('')}</div>
+    <div class="section-head"><p class="label">${job.sector}</p>${fitRing(compatibility(job))}</div><p class="modal-summary">${job.summary}</p>
+    <h3>Typical responsibilities</h3><ul class="responsibility-list">${job.responsibilities.map(item => `<li>${item}</li>`).join('')}</ul>
+    <h3>Sample skill requirements</h3><div class="mini-requirements">${job.requirements.map(item => `<div><span>${skillName(item.skillId)}</span><i class="meter" style="--lv:${Number(item.level) || 0}" aria-hidden="true"></i><strong>${item.level} / 5</strong></div>`).join('')}</div>
     <h3>Typical qualifications</h3><p>${job.qualification}</p>
-    <h3>Example progression</h3><p>${job.progression.join(' → ')}</p>
+    <h3>Example progression</h3><ol class="progression">${job.progression.map(step => `<li>${step}</li>`).join('')}</ol>
     ${employerLogos(job)}
     ${notice('Employer logos are simplified examples, not endorsements.')}
   </div><div class="modal-actions">${button('Close', 'close', { style: 'secondary' })}${targetJob()?.id === id ? goButton('View Skill Gap', 'gap') : button('Choose as Target', 'target', { value: id, mark: 'arrow' })}</div>`);
@@ -1056,7 +1068,7 @@ function courseDetailBody(course, detail) {
   const text = (en, msValue, fallback) => {
     const useMs = isMalay() && msValue;
     const value = useMs ? msValue : en;
-    return value ? `<div style="max-height:240px;overflow:auto"${useMs ? ' lang="ms"' : ''}>${richText(value)}</div>` : `<p>${fallback}</p>`;
+    return value ? `<div class="reading-text"${useMs ? ' lang="ms"' : ''}>${readingParagraphs(value)}</div>` : `<p>${fallback}</p>`;
   };
   const offerings = (full.offerings || []).map(offering => {
     const place = [offering.institution?.name, offering.institution?.state].filter(Boolean).join(' · ');
@@ -1070,7 +1082,7 @@ function courseDetailBody(course, detail) {
     <h3>Career prospects</h3>${detail ? text(detail.careerProspects, detail.careerProspectsMs, 'Career prospects are not published for this programme.') : '<p>Loading details…</p>'}
     <h3>Skills addressed</h3><div class="chips">${course.skillIds.length ? course.skillIds.map(item => chip(skillName(item))).join('') : '<span>No matching skills in this demo.</span>'}</div>
     <h3>Duration</h3><p>${escapeHTML(courseDuration(course) || 'Varies by institution')}</p>
-    <h3>Where it is offered (${(full.offerings || []).length})</h3><ul style="max-height:260px;overflow:auto;padding-left:1.1rem">${offerings || '<li>No institution listed.</li>'}</ul>
+    <h3>Where it is offered (${(full.offerings || []).length})</h3><ul class="offering-list">${offerings || '<li>No institution listed.</li>'}</ul>
     ${notice('Data comes from the TVET Malaysia portal. ' + (isMalay() ? 'Text is shown in the original Malay.' : 'English text is machine-translated from Malay.') + ' Check intake dates, fees and eligibility with the institution.')}
   </div><div class="modal-actions">${providerLink(course)}${addCourseButton(course)}</div>`;
 }
@@ -1170,8 +1182,9 @@ function taskFocus(task) {
   if (task.course && task.id.startsWith('skill-')) notes.push(`Matching TVET course: ${task.course.title}`);
   else if (task.course && covers) notes.push(`Builds: ${covers}`);
   else if (task.id.startsWith('skill-') && !task.course) notes.push('No matching TVET course in the catalogue yet');
-  const lines = [task.reason ? 'Why: ' + task.reason : '', notes.join(' · '), ...(task.notes || [])].filter(Boolean);
-  return lines.length ? `<small class="task-focus" style="display:block;opacity:.75">${lines.map(escapeHTML).join('<br>')}</small>` : '';
+  const extra = (task.notes || []).filter(Boolean);
+  if (!task.reason && !notes.length && !extra.length) return '';
+  return `<span class="task-focus">${task.reason ? `<span class="task-why"><b>Why</b>${escapeHTML(task.reason)}</span>` : ''}${notes.length ? `<span class="task-meta">${notes.map(note => `<span>${escapeHTML(note)}</span>`).join('')}</span>` : ''}${extra.map(note => `<span class="task-note">${escapeHTML(note)}</span>`).join('')}</span>`;
 }
 
 function roadmapView() {

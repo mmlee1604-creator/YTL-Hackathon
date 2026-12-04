@@ -8,6 +8,8 @@
   const TIMEOUT_MS = 15000;
   // Generating a roadmap can include an AI step, so it gets longer than a normal request.
   const SLOW_TIMEOUT_MS = 45000;
+  // Live resume parsing (ILMU or DeepSeek OCR) can take up to 3 minutes on the backend.
+  const UPLOAD_TIMEOUT_MS = 185000;
 
   class ApiError extends Error {
     constructor(message, { status = 0, code = 'NETWORK_ERROR' } = {}) {
@@ -18,7 +20,12 @@
     }
   }
 
-  async function request(method, path, { body, token, multipart = false } = {}) {
+  async function request(method, path, { body, token, multipart = false, timeoutMs } = {}) {
+    const resolvedTimeout = timeoutMs ?? (
+      multipart || path.startsWith('/parse-resume')
+        ? UPLOAD_TIMEOUT_MS
+        : (method === 'POST' && path === '/me/roadmap' ? SLOW_TIMEOUT_MS : TIMEOUT_MS)
+    );
     let response;
     try {
       response = await fetch(base + path, {
@@ -28,7 +35,7 @@
           ...(token ? { authorization: 'Bearer ' + token } : {})
         },
         body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
-        signal: AbortSignal.timeout(method === 'POST' && path === '/me/roadmap' ? SLOW_TIMEOUT_MS : TIMEOUT_MS)
+        signal: AbortSignal.timeout(resolvedTimeout)
       });
     } catch (error) {
       const timedOut = error && (error.name === 'TimeoutError' || error.name === 'AbortError');

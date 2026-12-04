@@ -62,7 +62,12 @@ var SkillsAtlas = (() => {
     "Kota Kinabalu": ["hospitality", "software", "logistics", "healthcare"], "Sandakan": ["agriculture", "logistics"], "Tawau": ["agriculture", "hospitality"],
     "Melaka Tengah": ["semiconductor", "hospitality", "automotive"], "Seremban": ["automotive", "logistics", "construction"], "Port Dickson": ["hospitality"]
   };
-  const LOCATION_STATE = { "Kuala Lumpur": "KUL", Selangor: "SEL", Penang: "PNG", Johor: "JHR", Perak: "PRK" };
+  const LOCATION_STATE = {
+    "Kuala Lumpur": "KUL", Selangor: "SEL", Penang: "PNG", "Pulau Pinang": "PNG",
+    Johor: "JHR", Perak: "PRK", Kedah: "KDH", Kelantan: "KTN", Melaka: "MLK",
+    "Negeri Sembilan": "NSN", Pahang: "PHG", Perlis: "PLS", Sabah: "SBH",
+    Sarawak: "SWK", Terengganu: "TRG"
+  };
 
   const COMPANIES = {
     semiconductor: ["Intel Malaysia", "Infineon", "Inari Amertron", "ViTrox", "Greatech", "Osram Opto", "Micron"],
@@ -921,6 +926,39 @@ var SkillsAtlas = (() => {
     if (view === "3d") boot3D();
   }
 
+  function hydrate(data) {
+    if (!data || typeof data !== "object") return;
+    if (Array.isArray(data.clusters) && data.clusters.length) {
+      SKILLS.splice(0, SKILLS.length, ...data.clusters.map(c => ({
+        id: c.id, name: c.name, sector: c.sector, tvet: c.tvet
+      })));
+      data.clusters.forEach(c => {
+        if (c.color) SKILLCOLORS[c.id] = c.color;
+        if (Array.isArray(c.companies)) COMPANIES[c.sector] = c.companies;
+        if (Array.isArray(c.institutions)) INSTITUTIONS[c.sector] = c.institutions;
+      });
+    }
+    if (data.metrics && typeof data.metrics === "object") {
+      Object.entries(data.metrics).forEach(([sid, clusters]) => {
+        if (!NORM[sid]) NORM[sid] = {};
+        Object.entries(clusters).forEach(([kid, values]) => {
+          NORM[sid][kid] = { s: Number(values.supply) || 0, d: Number(values.demand) || 0 };
+        });
+      });
+      STATES.forEach(s => {
+        const rows = SKILLS.map(k => NORM[s.id]?.[k.id]).filter(Boolean);
+        if (!rows.length) return;
+        const avgS = rows.reduce((sum, r) => sum + r.s, 0) / rows.length;
+        const avgD = rows.reduce((sum, r) => sum + r.d, 0) / rows.length;
+        NORM[s.id].all = { s: Math.round(avgS), d: Math.round(avgD) };
+      });
+    }
+    if (mounted && root) {
+      buildSkillOptions();
+      render();
+    }
+  }
+
   function destroy() {
     dispose3D();
     mounted = false;
@@ -928,5 +966,5 @@ var SkillsAtlas = (() => {
     els = {};
   }
 
-  return { mount, destroy };
+  return { mount, destroy, hydrate };
 })();

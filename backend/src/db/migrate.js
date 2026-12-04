@@ -281,6 +281,46 @@ const migrations = [
     sql: `
       ALTER TABLE roadmaps ADD COLUMN ai_plan_json TEXT;
     `
+  },
+  {
+    version: 8,
+    name: 'supabase-reference-parity',
+    sql: `
+      ALTER TABLE jobs ADD COLUMN holland_code TEXT;
+
+      CREATE TABLE job_employers (
+        job_id      TEXT NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+        position    INTEGER NOT NULL CHECK (position >= 0),
+        employer_id TEXT NOT NULL,
+        PRIMARY KEY (job_id, position)
+      );
+
+      CREATE TABLE locations (
+        id         TEXT PRIMARY KEY,
+        name       TEXT NOT NULL UNIQUE,
+        atlas_code TEXT,
+        position   INTEGER NOT NULL CHECK (position >= 0)
+      );
+
+      CREATE TABLE atlas_clusters (
+        id                TEXT PRIMARY KEY,
+        name              TEXT NOT NULL,
+        sector            TEXT NOT NULL,
+        tvet_pathway      TEXT NOT NULL,
+        color             TEXT NOT NULL,
+        companies_json    TEXT NOT NULL DEFAULT '[]',
+        institutions_json TEXT NOT NULL DEFAULT '[]',
+        position          INTEGER NOT NULL CHECK (position >= 0)
+      );
+
+      CREATE TABLE atlas_state_metrics (
+        state_id   TEXT NOT NULL,
+        cluster_id TEXT NOT NULL REFERENCES atlas_clusters(id) ON DELETE CASCADE,
+        supply     INTEGER NOT NULL CHECK (supply BETWEEN 0 AND 100),
+        demand     INTEGER NOT NULL CHECK (demand BETWEEN 0 AND 100),
+        PRIMARY KEY (state_id, cluster_id)
+      );
+    `
   }
 ];
 

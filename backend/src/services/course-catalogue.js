@@ -43,7 +43,25 @@ export function fixtureCatalogue() {
     isIllustrative: true,
     offerings: []
   })).sort((a, b) => a.title.localeCompare(b.title, 'en'));
-  return { source: 'fixture', loadedAt: new Date().toISOString(), courses, providers };
+  return {
+    source: 'fixture', loadedAt: new Date().toISOString(), sourceUpdatedAt: null,
+    freshness: 'unknown', quality: catalogueQuality(courses, []), courses, providers
+  };
+}
+
+const STALE_AFTER_MS = 90 * 24 * 60 * 60 * 1000;
+
+function catalogueQuality(courses, offerings) {
+  return {
+    courses: courses.length,
+    institutions: new Set(offerings.map(item => item.institution?.id).filter(Boolean)).size,
+    offerings: offerings.length,
+    coursesWithoutSkillLinks: courses.filter(course => !course.skillIds?.length).length,
+    coursesWithoutEnglishText: courses.filter(course => course.hasEnglishText === false).length,
+    offeringsWithoutOfficialUrl: offerings.filter(item => !item.courseUrl).length,
+    offeringsWithUnknownFee: offerings.filter(item => item.feeFree == null).length,
+    offeringsWithoutScrapeDate: offerings.filter(item => !item.scrapedAt).length
+  };
 }
 
 // ── Supabase → API course shape ──
@@ -76,7 +94,8 @@ export function buildCatalogue({ institutions, courses, offerings, courseSkills 
         durationText: offering.duration_text,
         durationWeeks: offering.duration_weeks,
         courseUrl: offering.course_url,
-        feeFree: offering.fee_free
+        feeFree: offering.fee_free,
+        scrapedAt: offering.scraped_at ?? null
       };
     }).sort((a, b) => String(a.institution?.name).localeCompare(String(b.institution?.name), 'en'));
 
@@ -109,7 +128,32 @@ export function buildCatalogue({ institutions, courses, offerings, courseSkills 
     };
   }).sort((a, b) => a.title.localeCompare(b.title, 'en'));
 
-  return { source: 'supabase', loadedAt: new Date().toISOString(), courses: shaped, providers: [PORTAL_PROVIDER] };
+  const scrapedDates = offerings.map(row => row.scraped_at).filter(Boolean).map(value => new Date(value)).filter(date => Number.isFinite(date.getTime()));
+  const sourceUpdatedAt = scrapedDates.length
+    ? new Date(Math.max(...scrapedDates.map(date => date.getTime()))).toISOString()
+    : null;
+  const cutoff = Date.now() - STALE_AFTER_MS;
+  const outdatedOfferings = scrapedDates.filter(date => date.getTime() < cutoff).length;
+  const undatedOfferings = offerings.filter(row => !row.scraped_at).length;
+  const totalOfferings = offerings.length;
+  const outdatedShare = scrapedDates.length ? outdatedOfferings / scrapedDates.length : 0;
+  const undatedShare = totalOfferings ? undatedOfferings / totalOfferings : 1;
+  const freshness = !scrapedDates.length ? 'unknown'
+    : outdatedShare >= 0.8 ? 'stale'
+      : (outdatedOfferings > 0 || undatedShare > 0.2) ? 'partial' : 'current';
+  return {
+    source: 'supabase', loadedAt: new Date().toISOString(), sourceUpdatedAt, freshness,
+    quality: {
+      ...catalogueQuality(shaped, offerings.map(row => ({
+        courseUrl: row.course_url, feeFree: row.fee_free,
+        institution: institutionById.get(row.institution_id), scrapedAt: row.scraped_at
+      }))),
+      coursesWithoutEnglishText: courses.filter(row => !row.name_en).length,
+      coursesWithUntranslatedDescription: courses.filter(row => row.description_ms && !row.description_en).length,
+      offeringsOlderThan90Days: outdatedOfferings
+    },
+    courses: shaped, providers: [PORTAL_PROVIDER]
+  };
 }
 
 async function fetchAll(client, table, columns = '*') {
@@ -153,7 +197,14 @@ export function getCourseCatalogue() {
 }
 
 export function catalogueInfo() {
-  return { source: store.source, courses: store.courses.length, loadedAt: store.loadedAt };
+  return {
+    source: store.source,
+    courses: store.courses.length,
+    loadedAt: store.loadedAt,
+    sourceUpdatedAt: store.sourceUpdatedAt ?? null,
+    freshness: store.freshness ?? 'unknown',
+    quality: store.quality ?? catalogueQuality(store.courses, [])
+  };
 }
 
 // Loads once (throws on failure) and then refreshes in the background; a failed refresh keeps

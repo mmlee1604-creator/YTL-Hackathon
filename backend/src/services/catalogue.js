@@ -61,19 +61,21 @@ const groupBy = (rows, key) => rows.reduce((acc, row) => {
 }, {});
 
 export async function loadJobs(db) {
-  const [jobs, requirementRows, tagRows, responsibilityRows, progressionRows, projectRows] = await Promise.all([
+  const [jobs, requirementRows, tagRows, responsibilityRows, progressionRows, projectRows, employerRows] = await Promise.all([
     db.prepare('SELECT * FROM jobs ORDER BY title').all(),
     db.prepare('SELECT * FROM job_requirements').all(),
     db.prepare('SELECT * FROM job_tags').all(),
     db.prepare('SELECT * FROM job_responsibilities ORDER BY job_id, position').all(),
     db.prepare('SELECT * FROM job_progression ORDER BY job_id, position').all(),
-    db.prepare('SELECT * FROM job_projects ORDER BY job_id, position').all()
+    db.prepare('SELECT * FROM job_projects ORDER BY job_id, position').all(),
+    db.prepare('SELECT * FROM job_employers ORDER BY job_id, position').all()
   ]);
   const requirements = groupBy(requirementRows, 'job_id');
   const tags = groupBy(tagRows, 'job_id');
   const responsibilities = groupBy(responsibilityRows, 'job_id');
   const progression = groupBy(progressionRows, 'job_id');
   const projects = groupBy(projectRows, 'job_id');
+  const employers = groupBy(employerRows, 'job_id');
 
   return jobs.map(job => ({
     id: job.id,
@@ -83,6 +85,7 @@ export async function loadJobs(db) {
     icon: job.icon,
     summary: job.summary,
     qualification: job.qualification,
+    hollandCode: job.holland_code ?? null,
     requirements: (requirements[job.id] ?? []).map(row => ({
       skillId: row.skill_id,
       level: row.level,
@@ -91,8 +94,35 @@ export async function loadJobs(db) {
     tags: (tags[job.id] ?? []).map(row => row.interest_id),
     responsibilities: (responsibilities[job.id] ?? []).map(row => row.text),
     progression: (progression[job.id] ?? []).map(row => row.title),
-    projects: (projects[job.id] ?? []).map(row => row.brief)
+    projects: (projects[job.id] ?? []).map(row => row.brief),
+    employers: (employers[job.id] ?? []).map(row => row.employer_id)
   }));
+}
+
+export async function loadLocationList(db) {
+  return (await db.prepare('SELECT id, name, atlas_code AS "atlasCode" FROM locations ORDER BY position').all())
+    .map(row => ({ id: row.id, name: row.name, atlasCode: row.atlasCode ?? null }));
+}
+
+export async function loadAtlasData(db) {
+  const [clusterRows, metricRows] = await Promise.all([
+    db.prepare('SELECT * FROM atlas_clusters ORDER BY position').all(),
+    db.prepare('SELECT state_id, cluster_id, supply, demand FROM atlas_state_metrics ORDER BY state_id, cluster_id').all()
+  ]);
+  const clusters = clusterRows.map(row => ({
+    id: row.id,
+    name: row.name,
+    sector: row.sector,
+    tvet: row.tvet_pathway,
+    color: row.color,
+    companies: JSON.parse(row.companies_json || '[]'),
+    institutions: JSON.parse(row.institutions_json || '[]')
+  }));
+  const metrics = {};
+  for (const row of metricRows) {
+    (metrics[row.state_id] ??= {})[row.cluster_id] = { supply: row.supply, demand: row.demand };
+  }
+  return { clusters, metrics };
 }
 
 export async function loadJob(db, jobId) {

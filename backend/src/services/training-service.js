@@ -41,7 +41,7 @@ async function resolveRole(db, userId, ctx) {
     const job = await loadJob(db, journey.targetJobId);
     if (job) return job;
   }
-  return rankedCareers(await loadJobs(db), ctx.scoreFor, ctx.interests)[0] ?? null;
+  return rankedCareers(await loadJobs(db), ctx.scoreFor, ctx.interests, ctx.profile?.holland ?? [])[0] ?? null;
 }
 
 export async function listTraining(db, userId, params = {}) {

@@ -17,23 +17,43 @@ export function gapsFor(requirements, scoreFor, skillNameFor = id => id) {
     || compareText(skillNameFor(a.skillId), skillNameFor(b.skillId)));
 }
 
-export function compatibility(requirements, tags, scoreFor, profileInterests = []) {
+export function hollandMatch(userHolland = [], jobHollandCode = '') {
+  const mine = Array.isArray(userHolland) ? userHolland.filter(Boolean).slice(0, 3) : [];
+  const theirs = String(jobHollandCode || '').split('').filter(Boolean);
+  if (!mine.length || !theirs.length) return null;
+  const weights = [3, 2, 1];
+  let total = 0;
+  let best = 0;
+  mine.forEach((code, rank) => {
+    best += weights[rank] * weights[rank];
+    const at = theirs.indexOf(code);
+    if (at >= 0) total += weights[rank] * weights[at];
+  });
+  return Math.round(100 * total / best);
+}
+
+export function compatibility(requirements, tags, scoreFor, profileInterests = [], userHolland = [], jobHollandCode = null) {
   const skillsMatch = Math.round(100 * requirements.reduce(
     (sum, requirement) => sum + Math.min((Number(scoreFor(requirement.skillId)) || 0) / requirement.level, 1) * requirement.weight,
     0
   ));
   const interestMatch = tags.some(tag => profileInterests.includes(tag)) ? 100 : 50;
+  const holland = hollandMatch(userHolland, jobHollandCode);
+  const fit = holland === null
+    ? Math.round(0.85 * skillsMatch + 0.15 * interestMatch)
+    : Math.round(0.70 * skillsMatch + 0.15 * interestMatch + 0.15 * holland);
   return {
     skillsMatch,
     interestMatch,
-    fit: Math.round(0.85 * skillsMatch + 0.15 * interestMatch)
+    ...(holland !== null ? { hollandMatch: holland } : {}),
+    fit
   };
 }
 
-export function rankedCareers(jobs, scoreFor, profileInterests = []) {
+export function rankedCareers(jobs, scoreFor, profileInterests = [], userHolland = []) {
   return jobs.map(job => ({
     ...job,
-    ...compatibility(job.requirements, job.tags ?? [], scoreFor, profileInterests)
+    ...compatibility(job.requirements, job.tags ?? [], scoreFor, profileInterests, userHolland, job.hollandCode)
   })).sort((a, b) => b.fit - a.fit || compareText(a.title, b.title));
 }
 

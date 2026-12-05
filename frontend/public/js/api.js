@@ -8,8 +8,8 @@
   const TIMEOUT_MS = 15000;
   // Generating a roadmap can include an AI step, so it gets longer than a normal request.
   const SLOW_TIMEOUT_MS = 45000;
-  // Resume parsing reads the document and calls the model; the backend allows up to 90 s.
-  const UPLOAD_TIMEOUT_MS = 95000;
+  // Live resume parsing (ILMU or DeepSeek OCR) can take up to 3 minutes on the backend.
+  const UPLOAD_TIMEOUT_MS = 185000;
 
   class ApiError extends Error {
     constructor(message, { status = 0, code = 'NETWORK_ERROR' } = {}) {

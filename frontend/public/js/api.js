@@ -8,6 +8,8 @@
   const TIMEOUT_MS = 15000;
   // Generating a roadmap can include an AI step, so it gets longer than a normal request.
   const SLOW_TIMEOUT_MS = 45000;
+  // Resume parsing reads the document and calls the model; the backend allows up to 90 s.
+  const UPLOAD_TIMEOUT_MS = 95000;
 
   class ApiError extends Error {
     constructor(message, { status = 0, code = 'NETWORK_ERROR' } = {}) {
@@ -28,7 +30,11 @@
           ...(token ? { authorization: 'Bearer ' + token } : {})
         },
         body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
-        signal: AbortSignal.timeout(method === 'POST' && path === '/me/roadmap' ? SLOW_TIMEOUT_MS : TIMEOUT_MS)
+        signal: AbortSignal.timeout(
+          multipart ? UPLOAD_TIMEOUT_MS
+            : method === 'POST' && path === '/me/roadmap' ? SLOW_TIMEOUT_MS
+              : TIMEOUT_MS
+        )
       });
     } catch (error) {
       const timedOut = error && (error.name === 'TimeoutError' || error.name === 'AbortError');

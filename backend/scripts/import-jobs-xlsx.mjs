@@ -90,7 +90,7 @@ if (!jobsSheet || !requirementsSheet) {
 }
 
 const requirementsByJob = new Map();
-for (let rowNumber = 5; rowNumber <= requirementsSheet.rowCount; rowNumber += 1) {
+for (let rowNumber = 5; rowNumber <= 1004; rowNumber += 1) {
   const row = requirementsSheet.getRow(rowNumber);
   const jobId = text(row.getCell(2).value);
   if (!jobId) continue;
@@ -108,7 +108,7 @@ for (let rowNumber = 5; rowNumber <= requirementsSheet.rowCount; rowNumber += 1)
 }
 
 const jobs = [];
-for (let rowNumber = 5; rowNumber <= jobsSheet.rowCount; rowNumber += 1) {
+for (let rowNumber = 5; rowNumber <= 1004; rowNumber += 1) {
   const row = jobsSheet.getRow(rowNumber);
   const id = text(row.getCell(2).value);
   if (!id) continue;
@@ -133,7 +133,7 @@ const progression = [];
 const projects = [];
 const employers = [];
 const tags = [];
-for (let rowNumber = 5; rowNumber <= jobsSheet.rowCount; rowNumber += 1) {
+for (let rowNumber = 5; rowNumber <= 1004; rowNumber += 1) {
   const row = jobsSheet.getRow(rowNumber);
   const jobId = text(row.getCell(2).value);
   if (!jobId) continue;

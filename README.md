@@ -81,55 +81,57 @@ the hours they actually have each week.
 
 ## 2. Screenshots
 
-Captured in build order, oldest first. All nine are the Aina Rahman demo persona with
-**Operations Coordinator** set as the target career, so the fit and gap figures below are hers —
-not the Junior Data Analyst numbers used in the [walkthrough](#11-demo-walkthrough).
+Captured in journey order, from the landing page to the Skills Atlas. All ten follow Aina Rahman's
+resume uploaded in guest mode, with **Frontend Web Developer - Part-time to full-time** as the
+target career, so the fit and gap figures below are hers, not the Junior Data Analyst numbers used
+in the [walkthrough](#11-demo-walkthrough).
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/01-skills-atlas.png" alt="Skills Atlas: training supply choropleth of Malaysia by state" /></td>
-    <td width="50%"><img src="docs/screenshots/02-overview.png" alt="Overview dashboard with stat cards, skills bars and best career match" /></td>
+    <td width="50%"><img src="docs/screenshots/01-landing.png" alt="Landing hero: Your skills have a future. Jom find it." /></td>
+    <td width="50%"><img src="docs/screenshots/02-resume-profile.png" alt="Review your resume profile form with extracted details" /></td>
   </tr>
   <tr>
-    <td align="center"><b>1 · Skills Atlas</b><br/><sub>Training supply, hiring demand and the gap between them, state by state. Aina's Selangor is outlined in orange; the cluster selector and the Map/3D toggle sit above the choropleth.</sub></td>
-    <td align="center"><b>2 · Overview</b><br/><sub>Where the app lands after parsing: 10 evidenced skills, 8 career paths, an 83% top match, and a roadmap at 0 of 11 tasks.</sub></td>
+    <td align="center"><b>1 · Landing</b><br/><sub><em>Upload Resume as Guest</em> sends the file to the backend for parsing, and the original is discarded afterwards. <em>Try with Demo Profile</em> uses sample data and never sends a file. TVET partner logos scroll along the bottom.</sub></td>
+    <td align="center"><b>2 · Resume profile review</b><br/><sub>The fields extracted from the resume (name, qualification, field of study, experience and projects), shown for correction before they drive any scoring.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/03-landing.png" alt="Landing hero: Your skills have a future. Jom find it." /></td>
-    <td width="50%"><img src="docs/screenshots/04-demo-profile.png" alt="Review your demo profile form" /></td>
+    <td width="50%"><img src="docs/screenshots/03-overview.png" alt="Overview dashboard with stat cards, skills bars and best career match" /></td>
+    <td width="50%"><img src="docs/screenshots/04-skills-radar.png" alt="My Skills: 18-axis evidence radar chart with skill inspector" /></td>
   </tr>
   <tr>
-    <td align="center"><b>3 · Landing</b><br/><sub><em>Analyse My Resume</em> starts the upload; <em>Try with Demo Profile</em> loads a persona. The lock note is literal — the file never leaves the device.</sub></td>
-    <td align="center"><b>4 · Profile review</b><br/><sub>The parsed profile, shown before it drives anything. Every field is editable, so you can change an input and watch the outputs move.</sub></td>
+    <td align="center"><b>3 · Overview</b><br/><sub>Where the app lands after parsing: 10 evidenced skills, 1,008 career paths, a 71% top match and the MBTI badge (INTJ) beside <em>Explore Careers</em>.</sub></td>
+    <td align="center"><b>4 · My Skills</b><br/><sub>The 18-axis radar is hand-built inline SVG, no charting library. Picking an axis grades the claim: HTML/CSS at 4/5 reads as <em>demonstrated in substantial work</em>.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/05-skills-radar.png" alt="My Skills: 18-axis evidence radar chart with skill inspector" /></td>
-    <td width="50%"><img src="docs/screenshots/06-careers.png" alt="Explore Careers: ranked career cards with fit rings" /></td>
+    <td width="50%"><img src="docs/screenshots/05-careers.png" alt="Explore Careers: career cards with fit rings, matching skills and primary gaps" /></td>
+    <td width="50%"><img src="docs/screenshots/06-skill-gap.png" alt="Skill Gap: current evidence versus target requirement bars" /></td>
   </tr>
   <tr>
-    <td align="center"><b>5 · My Skills</b><br/><sub>The 18-axis radar is hand-built inline SVG, no charting library. Picking an axis grades the claim: Excel at 4/5 reads as <em>demonstrated in substantial work</em>.</sub></td>
-    <td align="center"><b>6 · Explore Careers</b><br/><sub>All eight paths ranked by fit, the target badged, top matches marked, and a plain-language <em>Why this matches you</em> under each card.</sub></td>
+    <td align="center"><b>5 · Explore Careers</b><br/><sub>1,008 paths with search, industry filter and sort by match score. Each card lists matching skills, primary gaps and a plain-language <em>Why this matches you</em>.</sub></td>
+    <td align="center"><b>6 · Skill Gap</b><br/><sub>Current evidence against each target level, bar by bar: 2 strong skills, 1 partial match and 2 priority gaps, led by JavaScript (1 of 4) and Troubleshooting (1 of 3).</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/07-skill-gap.png" alt="Skill Gap: current evidence versus target requirement bars" /></td>
-    <td width="50%"><img src="docs/screenshots/08-roadmap.png" alt="My Roadmap: four phases with tasks and progress" /></td>
+    <td width="50%"><img src="docs/screenshots/7-upskilling-hub.png" alt="Upskilling Hub: TVET programmes suggested for the user's skill gaps" /></td>
+    <td width="50%"><img src="docs/screenshots/08-roadmap.png" alt="My Roadmap: learning schedule, phased tasks and progress" /></td>
   </tr>
   <tr>
-    <td align="center"><b>7 · Skill Gap</b><br/><sub>Current evidence against each target level, bar by bar. Operations Coordinator needs one more point on four skills, so this persona has no priority gaps to chase.</sub></td>
-    <td align="center"><b>8 · My Roadmap</b><br/><sub>Four phases compressed to 5 hours a week, 11 tasks, an optional start date, and a <em>Next best action</em> that follows whatever is still open.</sub></td>
+    <td align="center"><b>7 · Upskilling Hub</b><br/><sub>308 TVET pathways filtered to the user's gaps, with skill, state, budget and qualification filters. Each programme can be added to the roadmap or opened on the TVET portal.</sub></td>
+    <td align="center"><b>8 · My Roadmap</b><br/><sub>A schedule at 5 hours a week with an optional start date. Each task explains <em>why</em> it matters and links a matching TVET course; progress sits at 2 of 11 tasks with a <em>Next best action</em>.</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/09-profile.png" alt="My Profile: profile details, career preferences and demo settings" /></td>
+    <td width="50%"><img src="docs/screenshots/09-profile.png" alt="My Profile: profile details, MBTI personality and guest settings" /></td>
+    <td width="50%"><img src="docs/screenshots/10-skills-atlas.png" alt="Skills Atlas: 3D map of the skills gap by Malaysian state" /></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><b>9 · My Profile</b><br/><sub>Interests, budget, weekly hours and learning mode live here, next to the controls that reset the journey. This is where the personalisation demo happens.</sub></td>
+    <td align="center"><b>9 · My Profile</b><br/><sub>Editable profile details, the MBTI avatar picker and guest settings: target career, selected resume (this session only) and Export Profile PDF.</sub></td>
+    <td align="center"><b>10 · Skills Atlas</b><br/><sub>Skills supply, industry demand and the gap between them, state by state, calibrated to live OpenDOSM data. Shown in 3D on <em>The gap</em> view; drag to orbit and scroll into districts.</sub></td>
   </tr>
 </table>
 
 > [!TIP]
-> Two screens still need captures: the **Upskilling Hub** (`#/upskilling`) and the **employer talent
-> search** (`/employer`). Add them as `10-upskilling.png` and `11-employer.png` and extend the table.
-
+> One screen still needs a capture: the **employer talent search** (`/employer`). Add it as
+> `11-employer.png` and extend the table.
 ---
 
 ## 3. How It Works
@@ -228,7 +230,7 @@ YTL-Hackathon/
 │   ├── supabase/          catalogue schema, application schema and generated seed SQL
 │   └── test/              87 tests, including prototype-parity assertions
 ├── slide deck/        the pitch deck (jom-kerja-lah.html)
-└── docs/screenshots/  the nine captures in section 2
+└── docs/screenshots/  the ten captures in section 2
 ```
 
 ```mermaid

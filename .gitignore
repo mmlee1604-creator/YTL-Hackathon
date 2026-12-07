@@ -6,3 +6,4 @@ data/
 coverage/
 tmp/
 output/
+run-dev.ps1

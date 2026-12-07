@@ -1,7 +1,8 @@
 /* Skills Atlas — an embedded Malaysia skills supply/demand/gap map.
    Adapted for JomWorkLah from the standalone Skills Atlas prototype.
    Geometry comes from ATLAS_GEO / ATLAS_DGEO (official DOSM/open boundaries).
-   Supply, demand, gap, employer and institution figures are illustrative demo data. */
+   Demand is calibrated to live OpenDOSM labour statistics via GET /atlas/demand
+   (see hydrateDemand); supply, gap, employer and institution figures are illustrative. */
 var SkillsAtlas = (() => {
   "use strict";
 
@@ -115,6 +116,31 @@ var SkillsAtlas = (() => {
     STATES.forEach(s => { const r = kid === "all" ? aggRaw(s) : RAW[s.id][kid]; NORM[s.id][kid] = { s: Math.round(r.s / ms * 100), d: Math.round(r.d / md * 100) }; }); }); })();
   function cell(sid, kid) { const n = NORM[sid][kid]; return { supply: n.s, demand: n.d, gap: n.d - n.s }; }
 
+  /* ---- live DOSM demand overlay ----
+     GET /atlas/demand returns per-state 0-100 indices derived from OpenDOSM
+     labour statistics. The overlay rescales each state's sector demand so the
+     map's state-level hiring pressure matches official data; the seeded
+     sector mix (which sector is strong where) is preserved underneath. */
+  const DOSM = { live: false, fetchedAt: null, states: {}, national: {} };
+  function hydrateDemand(data) {
+    if (!data || typeof data !== "object" || !data.states) return;
+    DOSM.live = true; DOSM.fetchedAt = data.fetchedAt || null; DOSM.national = data.national || {};
+    DOSM.states = data.states;
+    STATES.forEach(s => {
+      const idx = DOSM.states[s.id]?.demandIndex;
+      if (idx == null || !NORM[s.id]) return;
+      const rows = SKILLS.map(k => NORM[s.id][k.id]).filter(Boolean);
+      if (!rows.length) return;
+      const seedAvg = rows.reduce((sum, r) => sum + r.d, 0) / rows.length;
+      if (seedAvg <= 0) return;
+      const factor = idx / seedAvg;
+      SKILLS.forEach(k => { const n = NORM[s.id][k.id]; if (n) n.d = Math.round(n.d * factor); });
+      NORM[s.id].all = NORM[s.id].all && { s: NORM[s.id].all.s, d: Math.round(NORM[s.id].all.d * factor) };
+    });
+    DCACHE_FLUSH();
+    if (mounted && root) render();
+  }
+
   /* ---- district-level data (modelled within each state) ---- */
   const DCACHE = {};
   function draw1(sid, d, kid) { const s = STATES.find(x => x.id === sid); const sec = SKILLS.find(k => k.id === kid).sector; const a = aff(s, sec);
@@ -130,6 +156,7 @@ var SkillsAtlas = (() => {
       res[r.d.id] = { supply: su, demand: de, gap: de - su, name: r.d.name }; });
     DCACHE[key] = res; return res;
   }
+  function DCACHE_FLUSH() { for (const key in DCACHE) delete DCACHE[key]; }
 
   /* ---- view state (kept across re-mounts) ---- */
   let mode = "overlay", skill = "all", selected = null, home = null, level = "nation", activeState = null, selDist = null, view = "3d";
@@ -308,6 +335,14 @@ var SkillsAtlas = (() => {
     if (gap <= -12) return { cls: "ov", html: `<b>Oversupply.</b> More ${sk} talent is trained than hired locally — consider relocation or adjacent in-demand skills.` };
     return { cls: "", html: `<b>Roughly balanced.</b> Supply and demand for ${sk} track each other here.` }; }
 
+  function demandSourceNote() {
+    if (DOSM.live) {
+      const date = DOSM.fetchedAt ? new Date(DOSM.fetchedAt).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+      return `<div class="disc">Demand levels calibrated to live OpenDOSM labour statistics (DOSM${date ? ", fetched " + date : ""}). Employer names &amp; role counts remain illustrative samples.</div>`;
+    }
+    return `<div class="disc">Illustrative employers &amp; role counts — in production these come from geocoded MYFutureJobs postings.</div>`;
+  }
+
   function demandContent(rid) {
     let html = "";
     if (skill === "all") {
@@ -323,7 +358,7 @@ var SkillsAtlas = (() => {
       html += `<div class="sb-sub first">Sample employers hiring · ${esc(skillName3(skill))}</div><div class="sb-list">${it.map(c => `<div class="sb-row"><span class="n">${esc(c.nm)}</span><span class="v">${c.count} roles</span></div>`).join("")}</div>`;
       html += `<div class="sb-total"><span>Total sample open roles</span><span>${total}</span></div>`;
     }
-    return html + `<div class="disc">Illustrative employers &amp; role counts — in production these come from geocoded MYFutureJobs postings.</div>`;
+    return html + demandSourceNote();
   }
   function supplyContent(rid) {
     let html = "";
@@ -966,5 +1001,5 @@ var SkillsAtlas = (() => {
     els = {};
   }
 
-  return { mount, destroy, hydrate };
+  return { mount, destroy, hydrate, hydrateDemand };
 })();

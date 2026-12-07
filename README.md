@@ -518,6 +518,8 @@ Responses use one envelope: `{ "data": ... , "meta": ... }` or `{ "error": { "co
 | `PATCH` | `/me/skills/:skillId` | ✔ | update one score |
 | `PUT` | `/me/interests` | ✔ | replace the interest set |
 | `GET` | `/skills` · `/interests` | – | catalogues and the evidence legend |
+| `GET` | `/atlas` | – | seeded skills atlas: clusters and state supply/demand metrics |
+| `GET` | `/atlas/demand` | – | live labour-market demand from OpenDOSM, derived per-state (6-hour cache) |
 | `GET` | `/courses` | – | the whole TVET course catalogue (476 programmes with their offering institutions) |
 | `GET` | `/courses/:id` | – | one programme with English and Malay text, career prospects and full institution details |
 | `GET` | `/careers?query=&category=&sort=` | ✔ | ranked careers with fit |
@@ -761,6 +763,7 @@ The pitch is stronger when the numbers are trustworthy, so the boundaries are st
 | **MySPIKE / NOSS** | nationally defined occupational competencies |
 | **UP_TVET** | recognised training courses and application pathways |
 | **MYFutureJobs** | live job opportunities |
+| **OpenDOSM** (live) | Skills Atlas state-level demand, recalibrated from the quarterly Labour Force Survey by state (`lfs_qtr_state`), youth unemployment (`lfs_month_youth`) and skills-related underemployment (`lfs_qtr_sru_age`) via `GET /api/atlas/demand` |
 
 ---
 

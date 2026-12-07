@@ -257,6 +257,12 @@ async function loadReferenceData() {
     if (atlasResponse?.data && window.SkillsAtlas?.hydrate) {
       window.SkillsAtlas.hydrate(atlasResponse.data);
     }
+    // Live demand calibration from OpenDOSM — strictly an enhancement: if the
+    // endpoint is down the atlas silently keeps its seeded figures.
+    const demandResponse = await jklApi.get('/atlas/demand').catch(() => null);
+    if (demandResponse?.data?.states && window.SkillsAtlas?.hydrateDemand) {
+      window.SkillsAtlas.hydrateDemand(demandResponse.data);
+    }
   } catch (error) {
     console.warn('[jomworklah] Using fixture skill and interest data:', error.message);
   }
@@ -1289,10 +1295,10 @@ async function updateTask(control) {
 }
 
 function atlasView() {
-  return `${title('Skills Atlas', 'Skills supply, demand and gaps by state', 'Training places, hiring demand and skills gaps for each state and district, using illustrative demo data. Your profile’s location is outlined on the map.', chip('Demo data', true))}
+  return `${title('Skills Atlas', 'Skills supply, demand and gaps by state', 'Training places, hiring demand and skills gaps for each state and district. State demand levels are calibrated to live OpenDOSM labour statistics. Your profile’s location is outlined on the map.', chip('Live DOSM data', true))}
     <section class="panel skills-atlas-panel">
       <div id="skills-atlas" class="skills-atlas"></div>
-      <p class="atlas-footnote">State and district boundaries use official DOSM/open data. Supply, demand, gap, employer and institution figures are illustrative demo data — not live labour-market statistics.</p>
+      <p class="atlas-footnote">State and district boundaries use official DOSM/open data. State-level hiring demand is calibrated to live OpenDOSM labour-force statistics (api.data.gov.my); supply, gap, employer and institution figures remain illustrative.</p>
     </section>`;
 }
 

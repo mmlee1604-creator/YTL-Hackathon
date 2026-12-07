@@ -399,14 +399,14 @@ function mbtiAvatar(code, size = 44) {
   const type = mbtiType(code);
   if (!type) return '';
   const height = Math.round(size * 158 / 176);
-  return `<img class="mbti-avatar" src="assets/mbti/${type.code.toLowerCase()}.png" width="${size}" height="${height}" alt="" loading="lazy" decoding="async">`;
+  return `<img class="mbti-avatar" src="/assets/mbti/${type.code.toLowerCase()}.png" width="${size}" height="${height}" alt="" loading="lazy" decoding="async">`;
 }
 
 // Illustrative stand-in headshots for the two demo profiles (assets/personas).
 function personaPhoto(id, size = 30) {
   const persona = personas[id];
   if (!persona || !persona.photo) return '';
-  return `<img class="persona-photo" src="assets/${persona.photo}" width="${size}" height="${size}" alt="" decoding="async">`;
+  return `<img class="persona-photo" src="/assets/${persona.photo}" width="${size}" height="${size}" alt="" decoding="async">`;
 }
 
 function mbtiSummary(type) {
@@ -531,7 +531,7 @@ function shell() {
   const workspace = !onboardingViews.includes(state.view);
   const accountMode = state.persona === 'account';
   const guestMode = state.persona === 'guest';
-  const logo = '<img src="assets/jomworklah-logo.svg" alt="JomWorkLah" width="187" height="42">';
+  const logo = '<img src="/assets/jomworklah-logo.svg" alt="JomWorkLah" width="187" height="42">';
   const links = nav.map(([id, label, mark]) => `<button type="button" class="nav-link${id === state.view ? ' selected' : ''}" data-action="go" data-value="${id}" ${id === state.view ? 'aria-current="page"' : ''}>${icon(mark, 19)}${label}</button>`).join('');
   byId('header').innerHTML = `<div class="header-inner content-width flex items-center justify-between">
     <button class="brand" type="button" data-action="go" data-value="welcome">${logo}</button>
@@ -574,7 +574,7 @@ function landingView() {
     ['Developer Kaki', 'developer-kaki', 108]
   ];
   /* The fourth value is an optical scale: compact stacked lockups need more height to read at marquee size. */
-  const tvetLogo = ([name, file, width, scale = 1], duplicate) => `<li class="tvet-item"${duplicate ? ' aria-hidden="true"' : ''}><img src="assets/logos/${file}.png" alt="${duplicate ? '' : escapeHTML(name)}" width="${width}" height="48"${scale === 1 ? '' : ` style="height:calc(var(--tvet-logo-h) * ${scale})"`}></li>`;
+  const tvetLogo = ([name, file, width, scale = 1], duplicate) => `<li class="tvet-item"${duplicate ? ' aria-hidden="true"' : ''}><img src="/assets/logos/${file}.png" alt="${duplicate ? '' : escapeHTML(name)}" width="${width}" height="48"${scale === 1 ? '' : ` style="height:calc(var(--tvet-logo-h) * ${scale})"`}></li>`;
   const tvetItems = tvetLogos.map(logo => tvetLogo(logo, false)).join('') + tvetLogos.map(logo => tvetLogo(logo, true)).join('');
   return `<div class="landing">
     <section class="hero content-width grid items-center">
@@ -586,7 +586,7 @@ function landingView() {
         ${notice('Guest and account resumes are analysed by our backend; the original file is discarded. Demo profile uploads use sample data and never send a file.', 'lock')}
       </div>
       <figure class="hero-figure">
-        <div class="hero-map"><img src="assets/hero-technician.webp" alt="A student assembling a robotics kit beside a laptop showing training, campus and career paths" width="1100" height="825" fetchpriority="high"></div>
+        <div class="hero-map"><img src="/assets/hero-technician.webp" alt="A student assembling a robotics kit beside a laptop showing training, campus and career paths" width="1100" height="825" fetchpriority="high"></div>
         <figcaption><span><b>Fig. 1A</b> · The career path</span><span>Malaysia</span></figcaption>
       </figure>
     </section>
@@ -943,7 +943,7 @@ function skillsView() {
 function employerLogos(job) {
   const ids = job.employers || [];
   if (!ids.length) return '';
-  return `<div class="hiring"><h3 class="hiring-title">Example employers hiring TVET talent</h3><ul class="employer-logos">${ids.map(id => `<li class="employer-logo"><img src="assets/logos/employers/${id}.svg" alt="${employerNames[id]}" loading="lazy" decoding="async"></li>`).join('')}</ul></div>`;
+  return `<div class="hiring"><h3 class="hiring-title">Example employers hiring TVET talent</h3><ul class="employer-logos">${ids.map(id => `<li class="employer-logo"><img src="/assets/logos/employers/${id}.svg" alt="${employerNames[id]}" loading="lazy" decoding="async"></li>`).join('')}</ul></div>`;
 }
 
 function jobCard(job, featured) {

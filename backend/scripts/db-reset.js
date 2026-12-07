@@ -15,8 +15,8 @@ const db = await openPostgresDatabase(config.databaseUrl);
 try {
   await db.exec(`
     TRUNCATE TABLE
-      users, job_projects, job_progression, job_responsibilities, job_tags,
-      job_requirements, jobs, interests, skills
+      users, job_employers, job_projects, job_progression, job_responsibilities, job_tags,
+      job_requirements, jobs, atlas_state_metrics, atlas_clusters, locations, interests, skills
     CASCADE
   `);
   const sql = await fs.readFile(path.join(root, 'supabase', 'seed.sql'), 'utf8');

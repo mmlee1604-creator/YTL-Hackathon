@@ -28,9 +28,9 @@ async function context(db, userId) {
 }
 
 export async function listCareers(db, userId, { query = '', category = 'All', sort = 'match' } = {}) {
-  const { interests, scoreFor, skillNameFor } = await context(db, userId);
+  const { interests, profile, scoreFor, skillNameFor } = await context(db, userId);
 
-  let ranked = rankedCareers(await loadJobs(db), scoreFor, interests);
+  let ranked = rankedCareers(await loadJobs(db), scoreFor, interests, profile?.holland ?? []);
   const search = String(query).trim().toLowerCase();
   ranked = ranked.filter(job => (category === 'All' || job.category === category)
     && job.title.toLowerCase().includes(search));
@@ -59,7 +59,14 @@ export async function getCareer(db, userId, jobId, ai) {
   const job = await loadJob(db, jobId);
   if (!job) throw new AppError(404, 'CAREER_NOT_FOUND', `Unknown career '${jobId}'.`);
 
-  const compatibilityResult = compatibility(job.requirements, job.tags, scoreFor, interests);
+  const compatibilityResult = compatibility(
+    job.requirements,
+    job.tags,
+    scoreFor,
+    interests,
+    profile?.holland ?? [],
+    job.hollandCode
+  );
   const gaps = gapsFor(job.requirements, scoreFor, skillNameFor).map(gap => ({
     ...gap,
     skillName: skillNameFor(gap.skillId)

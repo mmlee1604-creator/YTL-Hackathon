@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { getTraining, listTraining } from '../services/training-service.js';
 import { loadProviders } from '../services/catalogue.js';
 import { courseView, providersMapView } from '../api/serializers.js';
+import { catalogueInfo } from '../services/course-catalogue.js';
 import { validateParams, validateQuery } from '../middleware/validate.js';
 import { paramsIdSchema, trainingQuerySchema } from '../validation/schemas.js';
 
@@ -9,12 +10,15 @@ export function trainingRouter() {
   const router = Router();
 
   router.get('/training', validateQuery(trainingQuerySchema), async (req, res) => {
-    const { job, courses } = await listTraining(req.app.locals.db, req.user.id, req.validatedQuery);
+    const { job, courses } = await listTraining(req.app.locals.db, req.user.id, req.validatedQuery, {
+      courseRanker: req.app.locals.courseRanker
+    });
     res.json({
       data: courses.map(courseView),
       meta: {
         count: courses.length,
         role: job,
+        catalogue: catalogueInfo(),
         providers: providersMapView(loadProviders(req.app.locals.db))
       }
     });

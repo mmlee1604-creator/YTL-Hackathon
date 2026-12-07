@@ -4,7 +4,7 @@
 // Rule: a skill is linked to a course when a keyword appears in the course NAME,
 // or when at least two different keywords for that skill appear in its description / career text.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { matchers, singleHitSkills, textOnlySkills } from '../src/import/skill-keywords.js';
+import { buildCourseSkillLinks, matchers } from '../src/import/skill-keywords.js';
 import { skills } from '../src/db/seed-data.js';
 
 const { courses } = JSON.parse(readFileSync('data/tvet-clean.json', 'utf8'));
@@ -12,23 +12,11 @@ const translations = existsSync('data/translations.json') ? JSON.parse(readFileS
 const validSkills = new Set(skills.map(skill => skill.id));
 for (const skillId of Object.keys(matchers)) if (!validSkills.has(skillId)) throw new Error(`Unknown skill id in keywords: ${skillId}`);
 
-const rows = [];
+const rows = buildCourseSkillLinks(courses, translations);
 const perCourse = new Map();
-for (const course of courses) {
-  const en = translations[course.id] ?? {};
-  const name = `${course.name_ms} ${en.name_en ?? ''}`;
-  const body = [course.description_ms, en.description_en, course.career_prospects_ms, en.career_prospects_en].filter(Boolean).join('\n');
-  for (const [skillId, list] of Object.entries(matchers)) {
-    const nameHit = textOnlySkills.has(skillId) ? null : list.find(m => m.pattern.test(name));
-    const bodyHits = list.filter(m => m.pattern.test(body));
-    // Keep word forms from different languages from counting twice: distinct stems only.
-    const distinct = new Set(bodyHits.map(m => m.word));
-    if (nameHit || distinct.size >= (singleHitSkills.has(skillId) ? 1 : 2)) {
-      rows.push({ course_id: course.id, skill_id: skillId, matched_by: nameHit ? 'keyword:name' : 'keyword:text' });
-      if (!perCourse.has(course.id)) perCourse.set(course.id, []);
-      perCourse.get(course.id).push(skillId);
-    }
-  }
+for (const row of rows) {
+  if (!perCourse.has(row.course_id)) perCourse.set(row.course_id, []);
+  perCourse.get(row.course_id).push(row.skill_id);
 }
 writeFileSync('data/course-skills.json', JSON.stringify(rows, null, 2));
 

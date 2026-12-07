@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { interests, jobs, personas, skills } from '../src/db/seed-data.js';
+import { atlasClusters, atlasStateMetrics, interests, jobs, locationCatalog, personas, skills } from '../src/db/seed-data.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const quote = value => {
@@ -26,9 +26,18 @@ const statements = [
   insert('skills', ['id', 'name', 'category', 'description'],
     skills.map(({ id, name, category, description }) => [id, name, category, description]), ['id']),
   insert('interests', ['id', 'label'], interests.map(({ id, label }) => [id, label]), ['id']),
-  insert('jobs', ['id', 'title', 'category', 'sector', 'icon', 'summary', 'qualification'],
-    jobs.map(({ id, title, category, sector, icon, summary, qualification }) =>
-      [id, title, category, sector, icon, summary, qualification]), ['id']),
+  insert('locations', ['id', 'name', 'atlas_code', 'position'],
+    locationCatalog.map(({ id, name, atlasCode, position }) => [id, name, atlasCode, position]),
+    ['id'], ['name', 'atlas_code', 'position']),
+  insert('atlas_clusters', ['id', 'name', 'sector', 'tvet_pathway', 'color', 'companies_json', 'institutions_json', 'position'],
+    atlasClusters.map(c => [c.id, c.name, c.sector, c.tvetPathway, c.color, JSON.stringify(c.companies), JSON.stringify(c.institutions), c.position]),
+    ['id']),
+  insert('atlas_state_metrics', ['state_id', 'cluster_id', 'supply', 'demand'],
+    atlasStateMetrics.map(({ stateId, clusterId, supply, demand }) => [stateId, clusterId, supply, demand]),
+    ['state_id', 'cluster_id']),
+  insert('jobs', ['id', 'title', 'category', 'sector', 'icon', 'summary', 'qualification', 'holland_code'],
+    jobs.map(({ id, title, category, sector, icon, summary, qualification, hollandCode }) =>
+      [id, title, category, sector, icon, summary, qualification, hollandCode ?? null]), ['id']),
   insert('job_requirements', ['job_id', 'skill_id', 'level', 'weight'],
     jobs.flatMap(job => job.requirements.map(({ skillId, level, weight }) => [job.id, skillId, level, weight])),
     ['job_id', 'skill_id']),
@@ -42,6 +51,9 @@ const statements = [
     ['job_id', 'position']),
   insert('job_projects', ['job_id', 'position', 'brief'],
     jobs.flatMap(job => job.project.map((brief, position) => [job.id, position, brief])),
+    ['job_id', 'position']),
+  insert('job_employers', ['job_id', 'position', 'employer_id'],
+    jobs.flatMap(job => (job.employers ?? []).map((employerId, position) => [job.id, position, employerId])),
     ['job_id', 'position']),
   `DELETE FROM profile_skills
 WHERE user_id IN (SELECT id FROM users WHERE kind = 'demo_template');

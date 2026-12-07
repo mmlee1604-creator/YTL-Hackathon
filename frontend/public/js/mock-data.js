@@ -7,7 +7,11 @@ const evidenceLegend = [
   'Independently verified or assessed evidence'
 ];
 
-const locations = ['Kuala Lumpur', 'Selangor', 'Penang', 'Johor', 'Perak', 'Remote'];
+const locations = [
+  'Kuala Lumpur', 'Selangor', 'Penang', 'Johor', 'Perak', 'Kedah', 'Kelantan',
+  'Melaka', 'Negeri Sembilan', 'Pahang', 'Perlis', 'Sabah', 'Sarawak', 'Terengganu',
+  'Labuan', 'Putrajaya', 'Remote'
+];
 const learningModes = ['Online', 'In person', 'Hybrid'];
 const budgets = ['RM0–RM500', 'RM501–RM1,500', 'Flexible'];
 const learningHours = [3, 5, 8, 12];

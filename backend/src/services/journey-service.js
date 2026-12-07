@@ -1,7 +1,7 @@
 import { transaction } from '../db/connection.js';
 import { AppError } from '../middleware/errors.js';
 import { applyPlan, buildRoadmap, computeProgress, deriveRoadmapInputs, flattenTasks, withCompletion } from '../domain/roadmap.js';
-import { gapsFor } from '../domain/scoring.js';
+import { gapsFor, rankedCourses, withinBudget } from '../domain/scoring.js';
 import { courseView, journeyView, phasesView, progressView } from '../api/serializers.js';
 import {
   loadCourse,
@@ -191,7 +191,12 @@ export async function getJourneyState(db, userId, roadmapState) {
   });
 }
 
-export async function generateRoadmap(db, userId, { weeklyHours, startDate = null }, { planner = null } = {}) {
+export async function generateRoadmap(
+  db,
+  userId,
+  { weeklyHours, startDate = null },
+  { planner = null, courseRanker = null } = {}
+) {
   const journey = await getJourney(db, userId);
   if (!journey.targetJobId) {
     throw new AppError(409, 'TARGET_REQUIRED', 'Choose a target career before generating a roadmap.');
@@ -201,7 +206,21 @@ export async function generateRoadmap(db, userId, { weeklyHours, startDate = nul
   if (!job) throw new AppError(409, 'TARGET_REQUIRED', 'Your target career is no longer available.');
 
   const context = await roadmapContext(db, userId, job);
-  const snapshot = deriveRoadmapInputs(context);
+  const gaps = gapsFor(job.requirements, context.scoreFor, context.skillNameFor);
+  const eligibleCourses = rankedCourses(context.courses, gaps, context.profile)
+    .filter(course => course.relevance > 0
+      && !context.savedCourseIds.includes(course.id)
+      && withinBudget(course.fee, context.profile?.budget));
+  const rankedCourseList = courseRanker
+    ? await courseRanker({
+      job,
+      gaps,
+      skillNameFor: context.skillNameFor,
+      profile: context.profile,
+      courses: eligibleCourses
+    })
+    : null;
+  const snapshot = deriveRoadmapInputs(context, { rankedCourseList });
   const ruleBased = buildRoadmap({ ...context, weeklyHours, snapshot });
 
   // Optional AI wording step. It runs before the transaction because it can take several seconds,
@@ -211,7 +230,7 @@ export async function generateRoadmap(db, userId, { weeklyHours, startDate = nul
     plan = await planner.plan({
       job,
       profile: context.profile,
-      gaps: gapsFor(job.requirements, context.scoreFor, context.skillNameFor),
+      gaps,
       phases: ruleBased,
       courseById: new Map(context.courses.map(course => [course.id, course])),
       skillNameFor: context.skillNameFor

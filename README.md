@@ -1,18 +1,18 @@
 <div align="center">
 
-<img src="frontend/public/assets/jomworklah-logo.svg" alt="Jom Kerja Lah" width="300" />
+<img src="frontend/public/assets/jomworklah-logo.svg" alt="JomWorkLah" width="300" />
 
-# Jom Kerja Lah
+# JomWorkLah
 
 **An AI-powered skills-to-career navigator for Malaysian students, TVET leavers and fresh graduates.**
 
 *Reimagine Malaysia* · Hackathon build
 
-**Live demo:** [https://fleet-mistral-h3k2xg0.tmp.now/candidate](https://jomworklah-two.vercel.app)
+**Live demo:** [https://ytl-hackathon.onrender.com/](https://ytl-hackathon.onrender.com/)
 
 [![Frontend](https://img.shields.io/badge/frontend-Next.js%2016%20·%20React%2019-e65536?style=flat-square)](frontend/)
 [![Backend](https://img.shields.io/badge/backend-Node%2024%20·%20Express%205%20·%20Supabase%20Postgres-087a63?style=flat-square)](backend/)
-[![Tests](https://img.shields.io/badge/tests-87%20passing-e5f5ed?style=flat-square&labelColor=087a63&color=087a63&logo=node.js&logoColor=e5f5ed)](backend/test/)
+[![Tests](https://img.shields.io/badge/tests-95%20passing-e5f5ed?style=flat-square&labelColor=087a63&color=087a63&logo=node.js&logoColor=e5f5ed)](backend/test/)
 [![AI](https://img.shields.io/badge/AI-rule%20engine%20%2B%20ILMU%20%2B%20DeepSeek%20fallback-173c35?style=flat-square)](backend/src/ai/)
 
 > **Our mission:** to bridge the gap between education, skills development and employment in Malaysia,
@@ -73,7 +73,7 @@ school or a TVET programme with real skills and no way to see where those skills
 **The gap is not between people and jobs. It is between what someone can already do and what the next
 step asks for — and nobody tells them what that step is.**
 
-Jom Kerja Lah closes that loop. It reads what a person already has, names the missing competencies,
+JomWorkLah closes that loop. It reads what a person already has, names the missing competencies,
 points at real Malaysian training that closes them, and turns the whole thing into a schedule that fits
 the hours they actually have each week.
 
@@ -184,6 +184,7 @@ Every feature below exists in the running app, not just in the pitch.
     <tr><td>17</td><td><b>Skills Atlas</b> — an interactive Malaysia-wide map of training supply, industry demand and the gap between them, in 2D and 3D</td><td><code>#/atlas</code></td></tr>
     <tr><td>18</td><td><b>Employer talent search</b> — the same matching engine, pointed the other way</td><td><code>/employer</code></td></tr>
     <tr><td>19</td><td><b>Holland Code (RIASEC) interest matching</b> — pick up to three letters, or take the free O*NET Interest Profiler first; roles with a closer Holland Code rank higher (browser demo only)</td><td><code>#/profile</code>, <code>#/careers</code></td></tr>
+    <tr><td>20</td><td><b>PDF export</b> — server-generated, print-ready documents in the app's own design language (Manrope type, vector radar chart, no screenshots): a <em>profile overview</em> (skills radar, evidence levels, chosen career, prioritised gaps, roadmap snapshot) and the <em>full roadmap</em> (fit stats, all four phases with checkboxes, course cards, focus skills). PDFs always reflect the current stored state, including task completion</td><td><code>GET /api/me/profile.pdf</code>, <code>GET /api/me/roadmap.pdf</code> · "Download PDF" on <code>#/roadmap</code>, "Export Profile PDF" on <code>#/profile</code></td></tr>
   </tbody>
 </table>
 
@@ -191,7 +192,7 @@ Every feature below exists in the running app, not just in the pitch.
 
 ## 5. Who It Is For
 
-| Segment | Age | Their problem | What Jom Kerja Lah gives them |
+| Segment | Age | Their problem | What JomWorkLah gives them |
 |---|---|---|---|
 | **SPM leavers and secondary students** · primary | 16–20 | No career direction, barely aware TVET exists | Career discovery, skills assessment, TVET recommendations |
 | **TVET students and graduates** · primary | 17–25 | Can't find the job their training actually leads to | Skills-to-job matching, targeted upskilling, roadmaps |
@@ -228,7 +229,7 @@ YTL-Hackathon/
 │   ├── src/import/        cleaning and skill keywords for the course import
 │   ├── scripts/           import, translate and skill-mapping tools for the catalogue
 │   ├── supabase/          catalogue schema, application schema and generated seed SQL
-│   └── test/              87 tests, including prototype-parity assertions
+│   └── test/              95 tests, including prototype-parity assertions
 ├── slide deck/        the pitch deck (jom-kerja-lah.html)
 └── docs/screenshots/  the ten captures in section 2
 ```
@@ -281,8 +282,9 @@ npm run dev
 [next.config.mjs](frontend/next.config.mjs) covers your host.
 
 Start the backend first: the candidate app loads courses and saves progress through the API. Locally it
-uses `http://localhost:8787/api`; production defaults to `https://jomworklah.onrender.com/api`.
-Set `NEXT_PUBLIC_API_BASE` during the frontend build to override either URL.
+uses `http://localhost:8787/api`; when the frontend and backend share one production web service, it
+uses the same-origin `/api` path. Set `NEXT_PUBLIC_API_BASE` during the frontend build to override
+either URL.
 
 The app degrades gracefully offline: layout, charts and every interaction work on local CSS and system
 fonts. An internet connection additionally loads the webfonts, Tailwind utilities from CDN, the 3D Atlas
@@ -325,12 +327,13 @@ OpenAI-compatible `chat/completions` endpoint (`AI_BASE_URL`, default `https://a
 | **Resume parsing** | `backend/src/ai/ilmu-resume.js` | The PDF/DOCX text is read locally, then ILMU maps it into the structured resume JSON (profile, education, experience, skills). The file is discarded afterwards. ILMU has no OCR endpoint, so scanned image-only PDFs are rejected with a clear message |
 | **Narrative assessment** | `backend/src/ai/llm-adapter.js`, `POST /api/ai/assessment` | Detects skills and interests from free text, limited to the known skill and interest IDs |
 | **Career match explanations** | `llm-adapter.js`, `GET /api/careers/:id`, `POST /api/ai/explain-match` | Writes the plain-language "Why this career fits you" |
+| **Course recommendations** | `backend/src/ai/course-ranking.js`, Upskilling Hub and new roadmaps | Reranks up to 40 already-eligible catalogue courses against the selected role and skill gaps. Course IDs must come from the catalogue; invalid output or an unavailable ILMU service uses the existing deterministic ranking. DeepSeek is not used for recommendations |
 | **Roadmap wording** | `backend/src/ai/roadmap-plan.js` | Rewrites task text and adds a "why" line per task. Rule code keeps the structure, task IDs and courses |
 | **Course translation** | `backend/scripts/translate-courses.mjs` | Translates Malay TVET course text to English, cached in `backend/data/` |
 
 Every ILMU call has a timeout and falls back to the rule-based adapter on failure, so scoring and the
 roadmap structure never depend on the provider. [DeepSeek OCR](https://api-docs.deepseek.com/api/ocr/)
-is kept only as a fallback: it parses resumes when ILMU is not configured but `DEEPSEEK_API_KEY` is set.
+is kept only as a resume-parsing fallback when ILMU is not configured but `DEEPSEEK_API_KEY` is set.
 
 ### How the personalised roadmap is built
 
@@ -410,36 +413,29 @@ cd backend
 npm run supabase:seed:generate
 ```
 
-### Deploy to Vercel and Render
+### Deploy as one Render web service
 
 1. In Supabase, get the PostgreSQL connection string (use the transaction pooler where appropriate)
    and set it as `DATABASE_URL` in `backend/.env`, then run `npm run db:migrate` and `npm run db:seed`.
    For an existing Supabase app database, reapply `backend/supabase/app-schema.sql` to allow
    registered users; the SQL is safe to reapply.
-2. In Supabase Authentication, enable Email/Password and add the frontend origin and
-   `https://your-frontend.vercel.app/candidate` to the allowed redirect URLs. Choose whether email
-   confirmation is required in the Supabase Auth settings.
-3. Deploy the repository's `render.yaml` blueprint. In Render, set `DATABASE_URL`,
-   `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` to the Supabase values. Set `AI_PROVIDER=ilmu`, `AI_API_KEY`,
-   `AI_BASE_URL` and `AI_MODEL` to enable ILMU resume parsing, career explanations and AI roadmap wording (without a key the API still works and returns the rule-based roadmap). `FRONTEND_ORIGIN` defaults to the production Vercel site; add
-   preview or custom frontend origins as needed. Do not expose the database URL or service-role
-   key to the browser.
-4. Create a Vercel project rooted at `frontend/`. Set `NEXT_PUBLIC_SUPABASE_URL` and
-   `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the Supabase project URL and publishable/anon key, and set
-   `NEXT_PUBLIC_API_BASE` if overriding the default `https://jomworklah.onrender.com/api`. These
-   public values are embedded at build time; use the same public values in `frontend/.env.local`
-   for local development and never use the service-role key in Vercel.
-5. Confirm the Render health endpoint at `https://your-api.onrender.com/api/health`, then deploy
-   the frontend.
+2. Create one Render Web Service from the repository root. Build with
+   `cd backend && npm ci && cd ../frontend && npm ci && npm run build`; start with
+   `cd backend && npm start`. Set `STATIC_DIR=../frontend/out` and `NEXT_PUBLIC_API_BASE=/api`.
+3. In the Render service environment, set `DATABASE_URL`, `SUPABASE_URL`, and
+   `SUPABASE_SERVICE_ROLE_KEY`. For browser sign-in, also set the public build-time values
+   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Keep the service-role key and
+   database URL backend-only. AI provider keys are optional; without them the API uses its
+   rule-based behavior.
+4. In Supabase Authentication, enable Email/Password and allow the Render service URL (including
+   the candidate sign-in redirect path). Choose whether email confirmation is required.
+5. Confirm the service health endpoint at `https://ytl-hackathon.onrender.com/api/health`.
 
 Candidate accounts use Supabase email/password authentication and receive their own profile,
 skills, preferences and roadmap. The original resume is sent to the backend for extraction and is
 not stored; the extracted profile and skills are saved to the account. Live resume parsing requires
 `AI_API_KEY` (ILMU) or, as a fallback, `DEEPSEEK_API_KEY`. If email confirmation is enabled, users must confirm their email before signing
 in.
-
-For Vercel preview deployments, add their origins to the comma-separated `FRONTEND_ORIGIN` allowlist
-if you need previews to call the API.
 
 To load the catalogue into a new Supabase project:
 
@@ -514,6 +510,8 @@ Responses use one envelope: `{ "data": ... , "meta": ... }` or `{ "error": { "co
 | `PATCH` | `/me/skills/:skillId` | ✔ | update one score |
 | `PUT` | `/me/interests` | ✔ | replace the interest set |
 | `GET` | `/skills` · `/interests` | – | catalogues and the evidence legend |
+| `GET` | `/atlas` | – | seeded skills atlas: clusters and state supply/demand metrics |
+| `GET` | `/atlas/demand` | – | live labour-market demand from OpenDOSM, derived per-state (6-hour cache) |
 | `GET` | `/courses` | – | the whole TVET course catalogue (476 programmes with their offering institutions) |
 | `GET` | `/courses/:id` | – | one programme with English and Malay text, career prospects and full institution details |
 | `GET` | `/careers?query=&category=&sort=` | ✔ | ranked careers with fit |
@@ -525,6 +523,8 @@ Responses use one envelope: `{ "data": ... , "meta": ... }` or `{ "error": { "co
 | `GET` `POST` | `/me/roadmap` | ✔ | derive, generate or regenerate the plan |
 | `PATCH` | `/me/roadmap/tasks/:taskId` | ✔ | toggle a task |
 | `POST` | `/me/roadmap/reset-progress` | ✔ | clear completions, keep the plan |
+| `GET` | `/me/roadmap.pdf` | ✔ | the full roadmap as a print-ready PDF (409 with `ROADMAP_REQUIRED` until one is generated) |
+| `GET` | `/me/profile.pdf` | ✔ | profile overview PDF: skills radar, evidence levels, chosen career, gaps |
 | `DELETE` | `/me/journey` · `/me` | ✔ | clear the journey · delete demo user data (registered accounts are blocked) |
 | `POST` | `/parse-resume?mode=&persist=` | ✔ | multipart PDF/DOCX → structured profile + skill evidence |
 | `POST` | `/ai/assessment` | ✔ | free-text narrative → detected skills and interests |
@@ -689,7 +689,7 @@ memory, so nothing personal is uploaded during the demo.
 cd backend && npm test
 ```
 
-**87 tests, 0 failures.** They run against in-memory SQLite and a built-in 10-course fixture (never a live Supabase project) and cover behavior that could otherwise drift
+**95 tests, 0 failures.** They run against in-memory SQLite and a built-in 10-course fixture (never a live Supabase project) and cover behavior that could otherwise drift
 silently:
 
 | Suite | Guards |
@@ -757,6 +757,7 @@ The pitch is stronger when the numbers are trustworthy, so the boundaries are st
 | **MySPIKE / NOSS** | nationally defined occupational competencies |
 | **UP_TVET** | recognised training courses and application pathways |
 | **MYFutureJobs** | live job opportunities |
+| **OpenDOSM** (live) | Skills Atlas state-level demand, recalibrated from the quarterly Labour Force Survey by state (`lfs_qtr_state`), youth unemployment (`lfs_month_youth`) and skills-related underemployment (`lfs_qtr_sru_age`) via `GET /api/atlas/demand` |
 
 ---
 
@@ -793,6 +794,6 @@ The pitch is stronger when the numbers are trustworthy, so the boundaries are st
 
 <div align="center">
 
-**Jom Kerja Lah** — *your skills have a future. Jom find it.*
+**JomWorkLah** — *your skills have a future. Jom find it.*
 
 </div>

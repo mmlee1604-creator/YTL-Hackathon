@@ -8,7 +8,12 @@ export const skillKeywords = {
   sql: ['sql!', 'mysql', 'pangkalan data', 'database', 'postgresql'],
   'data-viz': ['visualisasi data', 'data visuali', 'dashboard', 'power bi', 'tableau', 'analitik data', 'data analy', 'analisis data'],
   web: ['html!', 'css!', 'laman web', 'web design', 'reka bentuk web', 'pembangunan web', 'web development', 'website', 'web developer'],
-  javascript: ['javascript', 'node.js', 'react!', 'jquery'],
+  javascript: [
+    'javascript', 'node.js', 'react!', 'jquery',
+    'mobile application', 'mobile app', 'aplikasi mudah alih',
+    'android!', 'android studio', 'ios!', 'flutter', 'react native',
+    'pembangunan aplikasi mudah alih', 'app development', 'kotlin', 'swift!'
+  ],
   communication: ['kemahiran komunikasi', 'communication skills', 'komunikasi berkesan', 'effective communication', 'communicate effectively', 'good communication', 'strong communication', 'teamwork and communication', 'kepimpinan, komunikasi', 'soft skills', 'kemahiran insaniah', 'public speaking', 'pengucapan awam', 'presentation skills', 'pembentangan'],
   teamwork: ['kerja berpasukan', 'kerja pasukan', 'bekerja secara berpasukan', 'secara berpasukan', 'teamwork', 'team work', 'inclusive teams', 'member and leader in a team', 'technical team', 'team leader', 'work in a team', 'work as a team'],
   troubleshoot: ['troubleshoot', 'penyelesaian masalah teknikal', 'menyelesaikan masalah', 'mengesan kerosakan', 'pengesanan kerosakan', 'analisa kerosakan', 'analisis kerosakan', 'diagnose', 'diagnosing', 'diagnosis', 'mendiagnosis', 'kerosakan', 'baikpulih', 'fault analysis', 'fault detection', 'fault finding', 'faulty', 'faults'],
@@ -42,3 +47,31 @@ export const matchers = Object.fromEntries(Object.entries(skillKeywords).map(([s
     return { word: core, pattern: new RegExp(`(?<![a-z0-9])${escape(core)}${exact ? '(?![a-z0-9])' : ''}`, 'i') };
   })
 ]));
+
+export function buildCourseSkillLinks(courses, translations = {}) {
+  const rows = [];
+  for (const course of courses) {
+    const translated = translations[course.id] ?? {};
+    const name = `${course.name_ms ?? ''} ${translated.name_en ?? ''}`;
+    const body = [
+      course.description_ms,
+      translated.description_en,
+      course.career_prospects_ms,
+      translated.career_prospects_en
+    ].filter(Boolean).join('\n');
+
+    for (const [skillId, list] of Object.entries(matchers)) {
+      const nameHit = textOnlySkills.has(skillId) ? null : list.find(matcher => matcher.pattern.test(name));
+      const bodyHits = list.filter(matcher => matcher.pattern.test(body));
+      const distinct = new Set(bodyHits.map(matcher => matcher.word));
+      if (nameHit || distinct.size >= (singleHitSkills.has(skillId) ? 1 : 2)) {
+        rows.push({
+          course_id: course.id,
+          skill_id: skillId,
+          matched_by: nameHit ? 'keyword:name' : 'keyword:text'
+        });
+      }
+    }
+  }
+  return rows;
+}

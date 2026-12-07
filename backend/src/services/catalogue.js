@@ -95,6 +95,32 @@ export async function loadJobs(db) {
   }));
 }
 
+export async function loadLocationList(db) {
+  return (await db.prepare('SELECT id, name, atlas_code AS "atlasCode" FROM locations ORDER BY position').all())
+    .map(row => ({ id: row.id, name: row.name, atlasCode: row.atlasCode ?? null }));
+}
+
+export async function loadAtlasData(db) {
+  const [clusterRows, metricRows] = await Promise.all([
+    db.prepare('SELECT * FROM atlas_clusters ORDER BY position').all(),
+    db.prepare('SELECT state_id, cluster_id, supply, demand FROM atlas_state_metrics ORDER BY state_id, cluster_id').all()
+  ]);
+  const clusters = clusterRows.map(row => ({
+    id: row.id,
+    name: row.name,
+    sector: row.sector,
+    tvet: row.tvet_pathway,
+    color: row.color,
+    companies: JSON.parse(row.companies_json || '[]'),
+    institutions: JSON.parse(row.institutions_json || '[]')
+  }));
+  const metrics = {};
+  for (const row of metricRows) {
+    (metrics[row.state_id] ??= {})[row.cluster_id] = { supply: row.supply, demand: row.demand };
+  }
+  return { clusters, metrics };
+}
+
 export async function loadJob(db, jobId) {
   const all = await loadJobs(db);
   return all.find(job => job.id === jobId) ?? null;

@@ -36,10 +36,22 @@ function educationFieldOfStudy(education, qualification) {
   return source?.fieldOfStudy ?? null;
 }
 
+const locationAliases = [
+  ['Penang', 'pulau pinang'],
+  ['Melaka', 'malacca'],
+  ['Kuala Lumpur', 'wp kuala lumpur'],
+  ['Kuala Lumpur', 'w p kuala lumpur'],
+  ['Kuala Lumpur', 'kl']
+];
+
 function matchLocation(value) {
   const text = normalize(value);
   if (!text) return null;
-  return locations.find(label => text.includes(normalize(label))) ?? null;
+  const direct = locations.find(label => text.includes(normalize(label)));
+  if (direct) return direct;
+  const padded = ` ${text} `;
+  const alias = locationAliases.find(([, pattern]) => padded.includes(` ${pattern} `));
+  return alias ? alias[0] : null;
 }
 
 function summariseExperience(experience) {

@@ -7,6 +7,7 @@ import {
   setSkills,
   updateProfile
 } from '../services/profile-service.js';
+import { generateProfilePdf, generateRoadmapPdf } from '../services/export-service.js';
 import { restoreSampleProfile } from '../services/demo-service.js';
 import { validateBody, validateParams } from '../middleware/validate.js';
 import {
@@ -51,6 +52,14 @@ export function profileRouter() {
 
   router.put('/me/interests', validateBody(interestsSchema), async (req, res) => {
     res.json({ data: await setInterests(req.app.locals.db, req.user.id, req.body.interests) });
+  });
+
+  router.get('/me/roadmap.pdf', async (req, res) => {
+    await generateRoadmapPdf(req.app.locals.db, req.user.id, req.user, res);
+  });
+
+  router.get('/me/profile.pdf', async (req, res) => {
+    await generateProfilePdf(req.app.locals.db, req.user.id, req.user, res);
   });
 
   return router;

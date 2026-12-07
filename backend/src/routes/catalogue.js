@@ -3,7 +3,8 @@ import { evidenceLegend } from '../db/seed-data.js';
 import { AppError } from '../middleware/errors.js';
 import { validateParams } from '../middleware/validate.js';
 import { paramsIdSchema } from '../validation/schemas.js';
-import { loadCourse, loadCourses, loadInterestList, loadProviders, loadSkillList } from '../services/catalogue.js';
+import { loadAtlasData, loadCourse, loadCourses, loadInterestList, loadLocationList, loadProviders, loadSkillList } from '../services/catalogue.js';
+import { getDosmDemand } from '../services/dosm-service.js';
 import { catalogueInfo } from '../services/course-catalogue.js';
 import { courseView, interestsMapView, providersMapView } from '../api/serializers.js';
 
@@ -18,6 +19,34 @@ export function catalogueRouter() {
   router.get('/interests', async (req, res) => {
     const interests = await loadInterestList(req.app.locals.db);
     res.json({ data: interestsMapView(interests), meta: { count: interests.length } });
+  });
+
+  router.get('/locations', async (req, res) => {
+    const locations = await loadLocationList(req.app.locals.db);
+    res.json({ data: locations, meta: { count: locations.length } });
+  });
+
+  router.get('/atlas', async (req, res) => {
+    const atlas = await loadAtlasData(req.app.locals.db);
+    res.json({
+      data: atlas,
+      meta: {
+        clusters: atlas.clusters.length,
+        states: Object.keys(atlas.metrics).length
+      }
+    });
+  });
+
+  // Live labour-market demand signals from OpenDOSM, derived into a per-state
+  // 0-100 index. Served from a 6-hour cache; falls through to an error (the
+  // frontend then keeps the seeded illustrative figures) when DOSM is unreachable.
+  router.get('/atlas/demand', async (req, res, next) => {
+    try {
+      const demand = await getDosmDemand();
+      res.json({ data: demand, meta: { source: demand.source, fetchedAt: demand.fetchedAt } });
+    } catch (error) {
+      next(new AppError(502, 'DOSM_UNAVAILABLE', 'Live labour-market data is unavailable right now. Using illustrative figures instead.'));
+    }
   });
 
   // Public course catalogue (no personalisation): the frontend ranks courses against the user's gaps.

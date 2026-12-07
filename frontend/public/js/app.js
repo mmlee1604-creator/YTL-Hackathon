@@ -237,9 +237,11 @@ async function hydratePersona(personaId) {
 
 async function loadReferenceData() {
   try {
-    const [skillResponse, interestResponse] = await Promise.all([
+    const [skillResponse, interestResponse, locationResponse, atlasResponse] = await Promise.all([
       jklApi.get('/skills'),
-      jklApi.get('/interests')
+      jklApi.get('/interests'),
+      jklApi.get('/locations').catch(() => null),
+      jklApi.get('/atlas').catch(() => null)
     ]);
     if (Array.isArray(skillResponse.data?.skills) && skillResponse.data.skills.length) {
       skills.splice(0, skills.length, ...skillResponse.data.skills);
@@ -247,6 +249,18 @@ async function loadReferenceData() {
     }
     if (interestResponse.data && typeof interestResponse.data === 'object') {
       Object.assign(interests, interestResponse.data);
+    }
+    if (Array.isArray(locationResponse?.data) && locationResponse.data.length) {
+      locations.splice(0, locations.length, ...locationResponse.data.map(item => item.name));
+    }
+    if (atlasResponse?.data && window.SkillsAtlas?.hydrate) {
+      window.SkillsAtlas.hydrate(atlasResponse.data);
+    }
+    // Live demand calibration from OpenDOSM — strictly an enhancement: if the
+    // endpoint is down the atlas silently keeps its seeded figures.
+    const demandResponse = await jklApi.get('/atlas/demand').catch(() => null);
+    if (demandResponse?.data?.states && window.SkillsAtlas?.hydrateDemand) {
+      window.SkillsAtlas.hydrateDemand(demandResponse.data);
     }
   } catch (error) {
     console.warn('[jomworklah] Using fixture skill and interest data:', error.message);
@@ -385,14 +399,14 @@ function mbtiAvatar(code, size = 44) {
   const type = mbtiType(code);
   if (!type) return '';
   const height = Math.round(size * 158 / 176);
-  return `<img class="mbti-avatar" src="assets/mbti/${type.code.toLowerCase()}.png" width="${size}" height="${height}" alt="" loading="lazy" decoding="async">`;
+  return `<img class="mbti-avatar" src="/assets/mbti/${type.code.toLowerCase()}.png" width="${size}" height="${height}" alt="" loading="lazy" decoding="async">`;
 }
 
 // Illustrative stand-in headshots for the two demo profiles (assets/personas).
 function personaPhoto(id, size = 30) {
   const persona = personas[id];
   if (!persona || !persona.photo) return '';
-  return `<img class="persona-photo" src="assets/${persona.photo}" width="${size}" height="${size}" alt="" decoding="async">`;
+  return `<img class="persona-photo" src="/assets/${persona.photo}" width="${size}" height="${size}" alt="" decoding="async">`;
 }
 
 function mbtiSummary(type) {
@@ -517,7 +531,7 @@ function shell() {
   const workspace = !onboardingViews.includes(state.view);
   const accountMode = state.persona === 'account';
   const guestMode = state.persona === 'guest';
-  const logo = '<img src="assets/jomworklah-logo.svg" alt="JomWorkLah" width="187" height="42">';
+  const logo = '<img src="/assets/jomworklah-logo.svg" alt="JomWorkLah" width="187" height="42">';
   const links = nav.map(([id, label, mark]) => `<button type="button" class="nav-link${id === state.view ? ' selected' : ''}" data-action="go" data-value="${id}" ${id === state.view ? 'aria-current="page"' : ''}>${icon(mark, 19)}${label}</button>`).join('');
   byId('header').innerHTML = `<div class="header-inner content-width flex items-center justify-between">
     <button class="brand" type="button" data-action="go" data-value="welcome">${logo}</button>
@@ -560,7 +574,7 @@ function landingView() {
     ['Developer Kaki', 'developer-kaki', 108]
   ];
   /* The fourth value is an optical scale: compact stacked lockups need more height to read at marquee size. */
-  const tvetLogo = ([name, file, width, scale = 1], duplicate) => `<li class="tvet-item"${duplicate ? ' aria-hidden="true"' : ''}><img src="assets/logos/${file}.png" alt="${duplicate ? '' : escapeHTML(name)}" width="${width}" height="48"${scale === 1 ? '' : ` style="height:calc(var(--tvet-logo-h) * ${scale})"`}></li>`;
+  const tvetLogo = ([name, file, width, scale = 1], duplicate) => `<li class="tvet-item"${duplicate ? ' aria-hidden="true"' : ''}><img src="/assets/logos/${file}.png" alt="${duplicate ? '' : escapeHTML(name)}" width="${width}" height="48"${scale === 1 ? '' : ` style="height:calc(var(--tvet-logo-h) * ${scale})"`}></li>`;
   const tvetItems = tvetLogos.map(logo => tvetLogo(logo, false)).join('') + tvetLogos.map(logo => tvetLogo(logo, true)).join('');
   return `<div class="landing">
     <section class="hero content-width grid items-center">
@@ -572,7 +586,7 @@ function landingView() {
         ${notice('Guest and account resumes are analysed by our backend; the original file is discarded. Demo profile uploads use sample data and never send a file.', 'lock')}
       </div>
       <figure class="hero-figure">
-        <div class="hero-map"><img src="assets/hero-technician.webp" alt="A student assembling a robotics kit beside a laptop showing training, campus and career paths" width="1100" height="825" fetchpriority="high"></div>
+        <div class="hero-map"><img src="/assets/hero-technician.webp" alt="A student assembling a robotics kit beside a laptop showing training, campus and career paths" width="1100" height="825" fetchpriority="high"></div>
         <figcaption><span><b>Fig. 1A</b> · The career path</span><span>Malaysia</span></figcaption>
       </figure>
     </section>
@@ -929,7 +943,7 @@ function skillsView() {
 function employerLogos(job) {
   const ids = job.employers || [];
   if (!ids.length) return '';
-  return `<div class="hiring"><h3 class="hiring-title">Example employers hiring TVET talent</h3><ul class="employer-logos">${ids.map(id => `<li class="employer-logo"><img src="assets/logos/employers/${id}.svg" alt="${employerNames[id]}" loading="lazy" decoding="async"></li>`).join('')}</ul></div>`;
+  return `<div class="hiring"><h3 class="hiring-title">Example employers hiring TVET talent</h3><ul class="employer-logos">${ids.map(id => `<li class="employer-logo"><img src="/assets/logos/employers/${id}.svg" alt="${employerNames[id]}" loading="lazy" decoding="async"></li>`).join('')}</ul></div>`;
 }
 
 function jobCard(job, featured) {
@@ -1216,7 +1230,7 @@ function roadmapView() {
       <aside class="panel dashboard-panel roadmap-status">
         <h2>Your progress</h2><div id="roadmap-progress" role="status">${roadmapProgressMarkup(progress)}</div>
         <h3 class="small-heading">Next best action</h3><p id="next-action">${progress.next?.title || 'All tasks in this roadmap are complete.'}</p>
-        <div class="stacked-buttons">${goButton('Add training', 'upskilling', 'secondary', 'plus')}${button('Reset Progress', 'reset-roadmap', { style: 'plain' })}</div>
+        <div class="stacked-buttons">${button('Download PDF', 'download-roadmap-pdf', { style: 'secondary', mark: 'down' })}${goButton('Add training', 'upskilling', 'secondary', 'plus')}${button('Reset Progress', 'reset-roadmap', { style: 'plain' })}</div>
         ${notice('Task completion measures progress through your plan. Evidence scores are edited in My Profile.')}
       </aside>
     </div>` : emptyState('route', 'Your plan is ready to generate', 'Set your weekly learning time to see the foundation, training, project and job preparation tasks.')}`;
@@ -1252,10 +1266,10 @@ async function updateTask(control) {
 }
 
 function atlasView() {
-  return `${title('Skills Atlas', 'Skills supply, demand and gaps by state', 'Training places, hiring demand and skills gaps for each state and district, using illustrative demo data. Your profile’s location is outlined on the map.', chip('Demo data', true))}
+  return `${title('Skills Atlas', 'Skills supply, demand and gaps by state', 'Training places, hiring demand and skills gaps for each state and district. State demand levels are calibrated to live OpenDOSM labour statistics. Your profile’s location is outlined on the map.', chip('Live DOSM data', true))}
     <section class="panel skills-atlas-panel">
       <div id="skills-atlas" class="skills-atlas"></div>
-      <p class="atlas-footnote">State and district boundaries use official DOSM/open data. Supply, demand, gap, employer and institution figures are illustrative demo data — not live labour-market statistics.</p>
+      <p class="atlas-footnote">State and district boundaries use official DOSM/open data. State-level hiring demand is calibrated to live OpenDOSM labour-force statistics (api.data.gov.my); supply, gap, employer and institution figures remain illustrative.</p>
     </section>`;
 }
 
@@ -1273,6 +1287,7 @@ function settingsView() {
         ${notice(accountMode ? 'Your profile, skills, MBTI, Holland Code, target career, saved pathways and roadmap are saved to your account. The original resume is discarded after processing.' : guestMode ? 'Your profile, skills and progress are saved to this guest session. The original resume is discarded after processing.' : 'Your profile, target career, saved pathways, roadmap, MBTI and Holland picks are saved on the server for this demo session. The chosen resume file is never stored.', 'lock')}
         ${goButton('How scores work', 'skills', 'plain', 'info')}
         ${goButton('Upload New Resume', 'upload', 'plain', 'upload')}
+        ${button('Export Profile PDF', 'download-profile-pdf', { style: 'secondary', mark: 'down' })}
         ${accountMode ? '<button type="button" class="button button-secondary" data-action="sign-out">Sign out</button>' : guestMode ? '<a class="button button-secondary" href="/signup">Create an account</a>' : `${button('Reset Demo', 'reset-demo', { style: 'secondary' })}${button('Clear Saved Demo Progress', 'clear-saved', { style: 'secondary' })}`}
       </aside>
     </div>`;
@@ -1301,7 +1316,18 @@ function personaPicker() {
     aina: { label: 'Data & technology', mark: 'chart', skills: ['excel', 'web'] },
     amir: { label: 'Automotive & trades', mark: 'wrench', skills: ['tools', 'auto'] }
   };
-  openModal('Choose a <em>demo profile</em>', `<p class="modal-description">Pick a fictional profile to explore a career path and build a learning roadmap.</p>
+  const guestCard = authUser ? '' : `<button type="button" class="persona-card persona-guest" data-action="start-guest">
+    <span class="persona-path"><span class="persona-icon">${icon('upload', 21)}</span><span>Use your own resume</span></span>
+    <span class="persona-details">
+      <span class="persona-identity"><span class="persona-photo persona-guest-avatar">${icon('user', 26)}</span><span class="persona-identity-text"><strong class="persona-name">Upload Resume as Guest</strong><span class="persona-headline">Analyse your real resume without creating an account.</span></span></span>
+      <span class="chips">${chip('PDF or DOCX · up to 5 MB')}${chip('File discarded after parsing')}</span>
+    </span>
+    <span class="persona-footer">
+      <span class="persona-location">${icon('pin', 15)}No sign-up needed</span>
+      <span class="persona-arrow" aria-hidden="true">${icon('arrow', 18)}</span>
+    </span>
+  </button>`;
+  openModal('Choose a <em>demo profile</em>', `<p class="modal-description">Pick a fictional profile to explore a career path and build a learning roadmap, or upload your own resume as a guest.</p>
     <div class="persona-grid">${demoPersonaKeys.map(id => [id, personas[id]]).map(([id, persona]) => {
       const path = paths[id];
       return `<button type="button" class="persona-card persona-${id}" data-action="choose-persona" data-value="${id}">
@@ -1315,7 +1341,7 @@ function personaPicker() {
           <span class="persona-arrow" aria-hidden="true">${icon('arrow', 18)}</span>
         </span>
       </button>`;
-    }).join('')}</div>`);
+    }).join('')}${guestCard}</div>`);
 }
 
 async function reviewPersona(id, from, keepFile = false) {
@@ -1624,17 +1650,26 @@ async function resetDemo(all) {
 const actions = {
   go,
   async 'start-guest'() {
+    const previous = state.persona;
     try {
       state.persona = 'guest';
       await hydratePersona('guest');
       persist();
+      if (previous !== 'guest') {
+        state.skillCategory = 'All';
+        state.radarSkill = null;
+        state.careerSearch = '';
+        state.careerCategory = 'All';
+        state.careerSort = 'match';
+        resetTraining();
+      }
       state.file = null;
       state.uploadFile = null;
       state.fileError = '';
       state.reviewPending = false;
       go('upload');
     } catch (error) {
-      state.persona = demoPersonaKeys.includes(saved.persona) ? saved.persona : 'aina';
+      state.persona = previous;
       notify('Could not start a guest session: ' + error.message);
     }
   },
@@ -1787,6 +1822,26 @@ const actions = {
   'add-course': addCourse,
   'reset-roadmap'() {
     confirmation('Reset roadmap progress?', 'All tasks in this plan will become incomplete. Your target, schedule and learning pathways will stay in place.', 'confirm-reset-roadmap', '', 'Reset progress');
+  },
+  async 'download-roadmap-pdf'() {
+    const token = state.persona === 'account' ? window.JKL_AUTH_TOKEN : tokens[state.persona];
+    try {
+      await jklApi.download('/me/roadmap.pdf', { token });
+      notify('Roadmap PDF downloaded.');
+    } catch (error) {
+      notify(error.code === 'ROADMAP_REQUIRED'
+        ? 'Generate your roadmap first, then download the PDF.'
+        : 'Could not download the PDF: ' + error.message);
+    }
+  },
+  async 'download-profile-pdf'() {
+    const token = state.persona === 'account' ? window.JKL_AUTH_TOKEN : tokens[state.persona];
+    try {
+      await jklApi.download('/me/profile.pdf', { token });
+      notify('Profile overview PDF downloaded.');
+    } catch (error) {
+      notify('Could not download the PDF: ' + error.message);
+    }
   },
   async 'confirm-reset-roadmap'() {
     try {

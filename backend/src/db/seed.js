@@ -1,13 +1,13 @@
 import { transaction } from './connection.js';
-import { interests, jobs, personas, skills } from './seed-data.js';
+import { atlasClusters, atlasStateMetrics, interests, jobs, locationCatalog, personas, skills } from './seed-data.js';
 import { validateSeedData } from './validate-seed.js';
 
 const templateUserId = personaKey => `tpl_${personaKey}`;
 
 const tables = [
   'task_completions', 'roadmaps', 'user_courses', 'journeys', 'profile_interests',
-  'profile_skills', 'profiles', 'sessions', 'users', 'job_projects', 'job_progression', 'job_responsibilities', 'job_tags',
-  'job_requirements', 'jobs', 'interests', 'skills'
+  'profile_skills', 'profiles', 'sessions', 'users', 'job_employers', 'job_projects', 'job_progression', 'job_responsibilities', 'job_tags',
+  'job_requirements', 'jobs', 'atlas_state_metrics', 'atlas_clusters', 'locations', 'interests', 'skills'
 ];
 
 export function wipeAll(db) {
@@ -28,7 +28,12 @@ export function seed(db) {
     const insertInterest = db.prepare('INSERT OR IGNORE INTO interests(id, label) VALUES(?, ?)');
     for (const interest of interests) insertInterest.run(interest.id, interest.label);
 
-    const insertJob = db.prepare(`
+    const jobColumns = new Set(db.prepare('PRAGMA table_info(jobs)').all().map(column => column.name));
+    const hasHollandColumn = jobColumns.has('holland_code');
+    const insertJob = hasHollandColumn ? db.prepare(`
+      INSERT OR IGNORE INTO jobs(id, title, category, sector, icon, summary, qualification, holland_code)
+      VALUES(?, ?, ?, ?, ?, ?, ?, ?)
+    `) : db.prepare(`
       INSERT OR IGNORE INTO jobs(id, title, category, sector, icon, summary, qualification)
       VALUES(?, ?, ?, ?, ?, ?, ?)
     `);
@@ -45,14 +50,49 @@ export function seed(db) {
     const insertProject = db.prepare(`
       INSERT OR IGNORE INTO job_projects(job_id, position, brief) VALUES(?, ?, ?)
     `);
+    const existingTables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(row => row.name));
+    const insertEmployer = existingTables.has('job_employers')
+      ? db.prepare('INSERT OR IGNORE INTO job_employers(job_id, position, employer_id) VALUES(?, ?, ?)')
+      : null;
 
     for (const job of jobs) {
-      insertJob.run(job.id, job.title, job.category, job.sector, job.icon, job.summary, job.qualification);
+      if (hasHollandColumn) {
+        insertJob.run(job.id, job.title, job.category, job.sector, job.icon, job.summary, job.qualification, job.hollandCode ?? null);
+      } else {
+        insertJob.run(job.id, job.title, job.category, job.sector, job.icon, job.summary, job.qualification);
+      }
       job.requirements.forEach(req => insertRequirement.run(job.id, req.skillId, req.level, req.weight));
       job.tags.forEach(tag => insertTag.run(job.id, tag));
       job.responsibilities.forEach((text, position) => insertResponsibility.run(job.id, position, text));
       job.progression.forEach((title, position) => insertProgression.run(job.id, position, title));
       job.project.forEach((brief, position) => insertProject.run(job.id, position, brief));
+      if (insertEmployer) {
+        (job.employers ?? []).forEach((employerId, position) => insertEmployer.run(job.id, position, employerId));
+      }
+    }
+
+    if (existingTables.has('locations')) {
+      const insertLocation = db.prepare('INSERT OR IGNORE INTO locations(id, name, atlas_code, position) VALUES(?, ?, ?, ?)');
+      for (const loc of locationCatalog) insertLocation.run(loc.id, loc.name, loc.atlasCode, loc.position);
+    }
+
+    if (existingTables.has('atlas_clusters') && existingTables.has('atlas_state_metrics')) {
+      const insertCluster = db.prepare(`
+        INSERT OR IGNORE INTO atlas_clusters(id, name, sector, tvet_pathway, color, companies_json, institutions_json, position)
+        VALUES(?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      for (const cluster of atlasClusters) {
+        insertCluster.run(
+          cluster.id, cluster.name, cluster.sector, cluster.tvetPathway, cluster.color,
+          JSON.stringify(cluster.companies), JSON.stringify(cluster.institutions), cluster.position
+        );
+      }
+      const insertMetric = db.prepare(`
+        INSERT OR IGNORE INTO atlas_state_metrics(state_id, cluster_id, supply, demand) VALUES(?, ?, ?, ?)
+      `);
+      for (const metric of atlasStateMetrics) {
+        insertMetric.run(metric.stateId, metric.clusterId, metric.supply, metric.demand);
+      }
     }
 
     seedPersonaTemplates(db);

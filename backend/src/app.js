@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express, { Router } from 'express';
 import { createAiAdapter, llmEnabled } from './ai/index.js';
+import { createCourseRanker } from './ai/course-ranking.js';
 import { createIlmuResumeClient } from './ai/ilmu-resume.js';
 import { createDeepSeekOcrClient } from './ai/deepseek-ocr.js';
 import { requireAuth } from './middleware/auth.js';
@@ -67,13 +68,17 @@ export function createApp({
   // Resume parsing stays on DeepSeek either way.
   roadmapPlanner = typeof ai.completeJson === 'function'
     ? createRoadmapPlanner(ai, { timeoutMs: Math.max(config.deepseek.planTimeoutMs, config.ai.timeoutMs) })
-    : (typeof deepseek?.completeJson === 'function' ? createRoadmapPlanner(deepseek, { timeoutMs: config.deepseek.planTimeoutMs }) : null)
+    : (typeof deepseek?.completeJson === 'function' ? createRoadmapPlanner(deepseek, { timeoutMs: config.deepseek.planTimeoutMs }) : null),
+  courseRanker = config.ai.provider === 'ilmu' && config.ai.apiKey && typeof ai.completeJson === 'function'
+    ? createCourseRanker(ai)
+    : null
 }) {
   const app = express();
   app.locals.db = db;
   app.locals.config = config;
   app.locals.supabaseAuth = supabaseAuth;
   app.locals.ai = ai;
+  app.locals.courseRanker = courseRanker;
   app.locals.deepseek = deepseek;
   app.locals.roadmapPlanner = roadmapPlanner;
 

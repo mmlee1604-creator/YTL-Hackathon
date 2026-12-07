@@ -48,7 +48,10 @@ export function roadmapRouter() {
   });
 
   router.post('/me/roadmap', validateBody(roadmapGenerateSchema), async (req, res) => {
-    const state = await generateRoadmap(req.app.locals.db, req.user.id, req.body, { planner: req.app.locals.roadmapPlanner });
+    const state = await generateRoadmap(req.app.locals.db, req.user.id, req.body, {
+      planner: req.app.locals.roadmapPlanner,
+      courseRanker: req.app.locals.courseRanker
+    });
     res.status(201).json({ data: state });
   });
 

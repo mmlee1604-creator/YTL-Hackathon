@@ -41,10 +41,10 @@ async function resolveRole(db, userId, ctx) {
     const job = await loadJob(db, journey.targetJobId);
     if (job) return job;
   }
-  return rankedCareers(await loadJobs(db), ctx.scoreFor, ctx.interests)[0] ?? null;
+  return rankedCareers(await loadJobs(db), ctx.scoreFor, ctx.interests, ctx.profile?.holland ?? [])[0] ?? null;
 }
 
-export async function listTraining(db, userId, params = {}) {
+export async function listTraining(db, userId, params = {}, { courseRanker = null } = {}) {
   const {
     view = 'suggested', skill = 'All', source = 'All', mode = 'All',
     location = 'All', budget = 'All', sort = 'relevance'
@@ -57,13 +57,16 @@ export async function listTraining(db, userId, params = {}) {
   const gaps = gapsFor(job.requirements, ctx.scoreFor, ctx.skillNameFor);
   const ranked = rankedCourses(loadCourses(db), gaps, ctx.profile);
 
-  const courses = ranked.filter(course => (view === 'all' || course.relevance > 0)
+  let courses = ranked.filter(course => (view === 'all' || course.relevance > 0)
     && (skill === 'All' || course.skillIds.includes(skill))
     && (source === 'All' || course.provider.id === source)
     && (mode === 'All' || course.mode === mode)
     && (location === 'All' || courseInLocation(course, location))
     && matchesBudget(course.fee, budget, ctx.profile.budget));
 
+  if (sort === 'relevance' && courseRanker) {
+    courses = await courseRanker({ job, gaps, skillNameFor: ctx.skillNameFor, profile: ctx.profile, courses });
+  }
   if (sort === 'name') courses.sort((a, b) => compareText(a.title, b.title));
 
   return {

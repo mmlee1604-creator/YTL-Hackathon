@@ -87,12 +87,16 @@ const MAX_SUGGESTED_COURSES = 3;
 // in that priority order, so the most important gap gets its best-matching programme first.
 // A course that covers several focus skills satisfies all of them; any remaining slots go to the
 // next most relevant courses for the other gaps.
-export function deriveRoadmapInputs({ job, scoreFor, skillNameFor, profile, courses, savedCourseIds = [] }) {
+export function deriveRoadmapInputs(
+  { job, scoreFor, skillNameFor, profile, courses, savedCourseIds = [] },
+  { rankedCourseList = null } = {}
+) {
   const positive = gapsFor(job.requirements, scoreFor, skillNameFor).filter(item => item.gap > 0);
   const skillIds = positive.slice(0, MAX_FOCUS_SKILLS).map(item => item.skillId);
-  const ranked = rankedCourses(courses, positive, profile)
+  const ranked = (rankedCourseList ?? rankedCourses(courses, positive, profile))
     .filter(course => course.relevance > 0 && !savedCourseIds.includes(course.id)
       && withinBudget(course.fee, profile?.budget));
+  const rankOrder = new Map(ranked.map((course, index) => [course.id, index]));
 
   const picked = [];
   for (const skillId of skillIds) {
@@ -101,9 +105,11 @@ export function deriveRoadmapInputs({ job, scoreFor, skillNameFor, profile, cour
     const candidates = ranked.filter(course => course.skillIds.includes(skillId) && !picked.includes(course));
     // Same skill: most relevant first, then offered in the learner's state, then shorter upskilling
     // options before full qualifications. Array.sort is stable, so ties keep the ranked order.
-    candidates.sort((x, y) => y.relevance - x.relevance
-      || Number(inUserLocation(y, profile)) - Number(inUserLocation(x, profile))
-      || kindRank(x) - kindRank(y));
+    candidates.sort((x, y) => (rankedCourseList
+      ? rankOrder.get(x.id) - rankOrder.get(y.id)
+      : y.relevance - x.relevance
+        || Number(inUserLocation(y, profile)) - Number(inUserLocation(x, profile))
+        || kindRank(x) - kindRank(y)));
     if (candidates[0]) picked.push(candidates[0]);
   }
   // Remaining slots go to courses for smaller gaps that no picked course covers yet.

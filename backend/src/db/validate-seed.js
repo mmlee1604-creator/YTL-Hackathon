@@ -1,8 +1,11 @@
 import {
+  atlasClusters as seedAtlasClusters,
+  atlasStateMetrics as seedAtlasStateMetrics,
   courses as seedCourses,
   expectedCounts as seedCounts,
   interests as seedInterests,
   jobs as seedJobs,
+  locationCatalog as seedLocationCatalog,
   personas as seedPersonas,
   providers as seedProviders,
   skills as seedSkills
@@ -23,6 +26,9 @@ export function validateSeedData(data = {}) {
   const providers = data.providers ?? seedProviders;
   const courses = data.courses ?? seedCourses;
   const personas = data.personas ?? seedPersonas;
+  const locationCatalog = data.locationCatalog ?? seedLocationCatalog;
+  const atlasClusters = data.atlasClusters ?? seedAtlasClusters;
+  const atlasStateMetrics = data.atlasStateMetrics ?? seedAtlasStateMetrics;
   const expectedCounts = data.expectedCounts ?? seedCounts;
 
   const problems = [];
@@ -30,6 +36,7 @@ export function validateSeedData(data = {}) {
   const interestIds = new Set(interests.map(interest => interest.id));
   const providerIds = new Set(providers.map(provider => provider.id));
   const jobIds = new Set(jobs.map(job => job.id));
+  const clusterIds = new Set(atlasClusters.map(cluster => cluster.id));
 
   if (skills.length !== expectedCounts.skills) problems.push(`expected ${expectedCounts.skills} skills, found ${skills.length}`);
   if (interests.length !== expectedCounts.interests) problems.push(`expected ${expectedCounts.interests} interests, found ${interests.length}`);
@@ -37,6 +44,12 @@ export function validateSeedData(data = {}) {
   if (providers.length !== expectedCounts.providers) problems.push(`expected ${expectedCounts.providers} providers, found ${providers.length}`);
   if (courses.length !== expectedCounts.courses) problems.push(`expected ${expectedCounts.courses} courses, found ${courses.length}`);
   if (Object.keys(personas).length !== expectedCounts.personas) problems.push(`expected ${expectedCounts.personas} personas, found ${Object.keys(personas).length}`);
+  if (expectedCounts.locations && locationCatalog.length !== expectedCounts.locations) {
+    problems.push(`expected ${expectedCounts.locations} locations, found ${locationCatalog.length}`);
+  }
+  if (expectedCounts.atlasClusters && atlasClusters.length !== expectedCounts.atlasClusters) {
+    problems.push(`expected ${expectedCounts.atlasClusters} atlas clusters, found ${atlasClusters.length}`);
+  }
 
   for (const job of jobs) {
     const sum = job.requirements.reduce((total, req) => total + req.weight, 0);
@@ -53,6 +66,15 @@ export function validateSeedData(data = {}) {
       if (!interestIds.has(tag)) problems.push(`job '${job.id}' references unknown interest '${tag}'`);
     }
     if (!job.project.length) problems.push(`job '${job.id}' has no project briefs`);
+    if (job.hollandCode && !/^[RIASEC]{3}$/.test(job.hollandCode)) {
+      problems.push(`job '${job.id}' has invalid hollandCode '${job.hollandCode}'`);
+    }
+  }
+
+  for (const metric of atlasStateMetrics) {
+    if (!clusterIds.has(metric.clusterId)) {
+      problems.push(`atlas metric references unknown cluster '${metric.clusterId}'`);
+    }
   }
 
   for (const course of courses) {

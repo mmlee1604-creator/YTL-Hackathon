@@ -1,26 +1,25 @@
 // Usage:
-//   node scripts/import-courses.mjs            -> dry run: clean + report, writes data/tvet-clean.json
-// (database writing is added in the next step)
-import ExcelJS from 'exceljs';
-import { writeFileSync } from 'node:fs';
+//   TVET_XLSX=../tvet_courses.xlsx node scripts/import-courses.mjs
+//   ... node scripts/import-courses.mjs --write
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { transform } from '../src/import/tvet-transform.js';
+import { buildCourseSkillLinks } from '../src/import/skill-keywords.js';
 
-const FILE = process.env.TVET_XLSX ?? 'data/tvet_courses_first_1000.xlsx';
-const cell = value => (value && typeof value === 'object' ? (value.text ?? value.result ?? JSON.stringify(value)) : value);
-
-const workbook = new ExcelJS.Workbook();
-await workbook.xlsx.readFile(FILE);
-const sheet = workbook.getWorksheet('Courses');
-const header = sheet.getRow(1).values.slice(1);
-const raw = [];
-sheet.eachRow((row, index) => {
-  if (index === 1) return;
-  const record = {};
-  row.values.slice(1).forEach((value, i) => { record[header[i]] = cell(value); });
-  raw.push(record);
+const FILE = process.env.TVET_XLSX ?? '../tvet_courses.xlsx';
+const reader = fileURLToPath(new URL('./read-tvet-xlsx.py', import.meta.url));
+const readResult = spawnSync(process.env.PYTHON ?? 'python3', [reader, FILE], {
+  encoding: 'utf8',
+  maxBuffer: 64 * 1024 * 1024
 });
+if (readResult.error || readResult.status !== 0) {
+  throw new Error(`Cannot read workbook: ${readResult.error?.message ?? readResult.stderr}`);
+}
+const raw = JSON.parse(readResult.stdout);
 
 const result = transform(raw);
+mkdirSync('data', { recursive: true });
 writeFileSync('data/tvet-clean.json', JSON.stringify(result, null, 2));
 
 const count = (items, pick) => items.reduce((acc, item) => { const k = pick(item) ?? '(none)'; acc[k] = (acc[k] ?? 0) + 1; return acc; }, {});
@@ -67,6 +66,25 @@ if (process.argv.includes('--write')) {
   await upsert('institutions', result.institutions);
   await upsert('courses', result.courses.map(withoutEnglish));
   await upsert('course_offerings', result.offerings);
+  const translations = existsSync('data/translations.json')
+    ? JSON.parse(readFileSync('data/translations.json', 'utf8'))
+    : {};
+  const skillLinks = buildCourseSkillLinks(result.courses, translations);
+  const { error: deleteLinksError } = await supabase
+    .from('course_skills')
+    .delete()
+    .like('matched_by', 'keyword%');
+  if (deleteLinksError) throw new Error(`course_skills: ${deleteLinksError.message}`);
+  for (let i = 0; i < skillLinks.length; i += 500) {
+    const { error } = await supabase
+      .from('course_skills')
+      .insert(skillLinks.slice(i, i + 500));
+    if (error) throw new Error(`course_skills: ${error.message}`);
+  }
+  const { count: skillLinkCount } = await supabase
+    .from('course_skills')
+    .select('*', { count: 'exact', head: true });
+  console.log(`  course_skills      rebuilt ${skillLinks.length}, table now has ${skillLinkCount}`);
   console.log('Done.');
 } else {
   console.log('\n(dry run: add --write to save to Supabase)');

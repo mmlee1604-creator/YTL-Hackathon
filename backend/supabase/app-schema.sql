@@ -88,7 +88,48 @@ CREATE TABLE IF NOT EXISTS jobs (
   sector        text NOT NULL,
   icon          text NOT NULL DEFAULT '',
   summary       text NOT NULL,
-  qualification text NOT NULL DEFAULT ''
+  qualification text NOT NULL DEFAULT '',
+  holland_code  text
+);
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS holland_code text;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS state_name text;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS demand_index integer CHECK (demand_index BETWEEN 0 AND 100);
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS labour_force_thousand double precision;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employed_thousand double precision;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS unemployment_rate double precision;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS participation_rate double precision;
+
+CREATE TABLE IF NOT EXISTS job_employers (
+  job_id      text NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  position    integer NOT NULL CHECK (position >= 0),
+  employer_id text NOT NULL,
+  PRIMARY KEY (job_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS locations (
+  id         text PRIMARY KEY,
+  name       text NOT NULL UNIQUE,
+  atlas_code text,
+  position   integer NOT NULL CHECK (position >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS atlas_clusters (
+  id                text PRIMARY KEY,
+  name              text NOT NULL,
+  sector            text NOT NULL,
+  tvet_pathway      text NOT NULL,
+  color             text NOT NULL,
+  companies_json    text NOT NULL DEFAULT '[]',
+  institutions_json text NOT NULL DEFAULT '[]',
+  position          integer NOT NULL CHECK (position >= 0)
+);
+
+CREATE TABLE IF NOT EXISTS atlas_state_metrics (
+  state_id   text NOT NULL,
+  cluster_id text NOT NULL REFERENCES atlas_clusters(id) ON DELETE CASCADE,
+  supply     integer NOT NULL CHECK (supply BETWEEN 0 AND 100),
+  demand     integer NOT NULL CHECK (demand BETWEEN 0 AND 100),
+  PRIMARY KEY (state_id, cluster_id)
 );
 
 CREATE TABLE IF NOT EXISTS job_requirements (
@@ -177,6 +218,10 @@ ALTER TABLE job_tags ENABLE ROW LEVEL SECURITY;
 ALTER TABLE job_responsibilities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE job_progression ENABLE ROW LEVEL SECURITY;
 ALTER TABLE job_projects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE job_employers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE locations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE atlas_clusters ENABLE ROW LEVEL SECURITY;
+ALTER TABLE atlas_state_metrics ENABLE ROW LEVEL SECURITY;
 ALTER TABLE journeys ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_courses ENABLE ROW LEVEL SECURITY;
 ALTER TABLE roadmaps ENABLE ROW LEVEL SECURITY;
@@ -184,11 +229,13 @@ ALTER TABLE task_completions ENABLE ROW LEVEL SECURITY;
 
 REVOKE ALL ON TABLE users, sessions, profiles, skills, profile_skills, interests,
   profile_interests, jobs, job_requirements, job_tags, job_responsibilities,
-  job_progression, job_projects, journeys, user_courses, roadmaps, task_completions
+  job_progression, job_projects, job_employers, locations, atlas_clusters,
+  atlas_state_metrics, journeys, user_courses, roadmaps, task_completions
   FROM anon, authenticated;
 GRANT ALL ON TABLE users, sessions, profiles, skills, profile_skills, interests,
   profile_interests, jobs, job_requirements, job_tags, job_responsibilities,
-  job_progression, job_projects, journeys, user_courses, roadmaps, task_completions
+  job_progression, job_projects, job_employers, locations, atlas_clusters,
+  atlas_state_metrics, journeys, user_courses, roadmaps, task_completions
   TO service_role;
 
 COMMIT;

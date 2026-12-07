@@ -92,6 +92,12 @@ CREATE TABLE IF NOT EXISTS jobs (
   holland_code  text
 );
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS holland_code text;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS state_name text;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS demand_index integer CHECK (demand_index BETWEEN 0 AND 100);
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS labour_force_thousand double precision;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS employed_thousand double precision;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS unemployment_rate double precision;
+ALTER TABLE jobs ADD COLUMN IF NOT EXISTS participation_rate double precision;
 
 CREATE TABLE IF NOT EXISTS job_employers (
   job_id      text NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,

@@ -13,7 +13,7 @@ export const viewport = {
 
 const apiBase = process.env.NEXT_PUBLIC_API_BASE || (
   process.env.NODE_ENV === "production"
-    ? "https://jomworklah.onrender.com/api"
+    ? "/api"
     : "http://localhost:8787/api"
 );
 const apiBaseLiteral = JSON.stringify(apiBase).replace(/</g, "\\u003c");

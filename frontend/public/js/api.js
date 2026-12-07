@@ -3,7 +3,7 @@
   const localApiHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
   const defaultApiBase = localApiHost
     ? 'http://localhost:8787/api'
-    : 'https://jomworklah.onrender.com/api';
+    : '/api';
   const base = String(window.JKL_API_BASE || defaultApiBase).replace(/\/+$/, '');
   const TIMEOUT_MS = 15000;
   // Generating a roadmap can include an AI step, so it gets longer than a normal request.

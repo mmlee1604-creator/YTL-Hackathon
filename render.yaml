@@ -2,13 +2,18 @@ services:
   - type: web
     name: jomworklah-api
     runtime: node
-    rootDir: backend
-    buildCommand: npm ci
-    startCommand: npm start
+    buildCommand: cd backend && npm ci && cd ../frontend && npm ci && npm run build
+    startCommand: cd backend && npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: STATIC_DIR
+        value: ../frontend/out
+      - key: NEXT_PUBLIC_API_BASE
+        value: /api
       - key: DATABASE_URL
         sync: false
       - key: SUPABASE_URL
@@ -26,4 +31,4 @@ services:
       - key: AI_MODEL
         value: ilmu-glm-5.3
       - key: FRONTEND_ORIGIN
-        value: https://jomworklah-two.vercel.app
+        value: https://ytl-hackathon.onrender.com

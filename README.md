@@ -280,8 +280,9 @@ npm run dev
 [next.config.mjs](frontend/next.config.mjs) covers your host.
 
 Start the backend first: the candidate app loads courses and saves progress through the API. Locally it
-uses `http://localhost:8787/api`; production defaults to `https://jomworklah.onrender.com/api`.
-Set `NEXT_PUBLIC_API_BASE` during the frontend build to override either URL.
+uses `http://localhost:8787/api`; when the frontend and backend share one production web service, it
+uses the same-origin `/api` path. Set `NEXT_PUBLIC_API_BASE` during the frontend build to override
+either URL.
 
 The app degrades gracefully offline: layout, charts and every interaction work on local CSS and system
 fonts. An internet connection additionally loads the webfonts, Tailwind utilities from CDN, the 3D Atlas
@@ -409,36 +410,29 @@ cd backend
 npm run supabase:seed:generate
 ```
 
-### Deploy to Vercel and Render
+### Deploy as one Render web service
 
 1. In Supabase, get the PostgreSQL connection string (use the transaction pooler where appropriate)
    and set it as `DATABASE_URL` in `backend/.env`, then run `npm run db:migrate` and `npm run db:seed`.
    For an existing Supabase app database, reapply `backend/supabase/app-schema.sql` to allow
    registered users; the SQL is safe to reapply.
-2. In Supabase Authentication, enable Email/Password and add the frontend origin and
-   `https://your-frontend.vercel.app/candidate` to the allowed redirect URLs. Choose whether email
-   confirmation is required in the Supabase Auth settings.
-3. Deploy the repository's `render.yaml` blueprint. In Render, set `DATABASE_URL`,
-   `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` to the Supabase values. Set `AI_PROVIDER=ilmu`, `AI_API_KEY`,
-   `AI_BASE_URL` and `AI_MODEL` to enable ILMU resume parsing, career explanations and AI roadmap wording (without a key the API still works and returns the rule-based roadmap). `FRONTEND_ORIGIN` defaults to the production Vercel site; add
-   preview or custom frontend origins as needed. Do not expose the database URL or service-role
-   key to the browser.
-4. Create a Vercel project rooted at `frontend/`. Set `NEXT_PUBLIC_SUPABASE_URL` and
-   `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the Supabase project URL and publishable/anon key, and set
-   `NEXT_PUBLIC_API_BASE` if overriding the default `https://jomworklah.onrender.com/api`. These
-   public values are embedded at build time; use the same public values in `frontend/.env.local`
-   for local development and never use the service-role key in Vercel.
-5. Confirm the Render health endpoint at `https://your-api.onrender.com/api/health`, then deploy
-   the frontend.
+2. Create one Render Web Service from the repository root. Build with
+   `cd backend && npm ci && cd ../frontend && npm ci && npm run build`; start with
+   `cd backend && npm start`. Set `STATIC_DIR=../frontend/out` and `NEXT_PUBLIC_API_BASE=/api`.
+3. In the Render service environment, set `DATABASE_URL`, `SUPABASE_URL`, and
+   `SUPABASE_SERVICE_ROLE_KEY`. For browser sign-in, also set the public build-time values
+   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Keep the service-role key and
+   database URL backend-only. AI provider keys are optional; without them the API uses its
+   rule-based behavior.
+4. In Supabase Authentication, enable Email/Password and allow the Render service URL (including
+   the candidate sign-in redirect path). Choose whether email confirmation is required.
+5. Confirm the service health endpoint at `https://ytl-hackathon.onrender.com/api/health`.
 
 Candidate accounts use Supabase email/password authentication and receive their own profile,
 skills, preferences and roadmap. The original resume is sent to the backend for extraction and is
 not stored; the extracted profile and skills are saved to the account. Live resume parsing requires
 `AI_API_KEY` (ILMU) or, as a fallback, `DEEPSEEK_API_KEY`. If email confirmation is enabled, users must confirm their email before signing
 in.
-
-For Vercel preview deployments, add their origins to the comma-separated `FRONTEND_ORIGIN` allowlist
-if you need previews to call the API.
 
 To load the catalogue into a new Supabase project:
 

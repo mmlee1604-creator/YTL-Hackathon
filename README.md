@@ -13,6 +13,7 @@
 [![Frontend](https://img.shields.io/badge/frontend-Next.js%2016%20·%20React%2019-e65536?style=flat-square)](frontend/)
 [![Backend](https://img.shields.io/badge/backend-Node%2024%20·%20Express%205%20·%20Supabase%20Postgres-087a63?style=flat-square)](backend/)
 [![Tests](https://img.shields.io/badge/tests-101%20passing-e5f5ed?style=flat-square&labelColor=087a63&color=087a63&logo=node.js&logoColor=e5f5ed)](backend/test/)
+[![Tests](https://img.shields.io/badge/tests-101%20passing-e5f5ed?style=flat-square&labelColor=087a63&color=087a63&logo=node.js&logoColor=e5f5ed)](backend/test/)
 [![AI](https://img.shields.io/badge/AI-rule%20engine%20%2B%20ILMU%20%2B%20DeepSeek%20fallback-173c35?style=flat-square)](backend/src/ai/)
 
 > **Our mission:** to bridge the gap between education, skills development and employment in Malaysia,
@@ -81,54 +82,57 @@ the hours they actually have each week.
 
 ## 2. Screenshots
 
-Captured in build order, oldest first. All nine are the Aina Rahman demo persona with
-**Operations Coordinator** set as the target career, so the fit and gap figures below are hers —
-not the Junior Data Analyst numbers used in the [walkthrough](#11-demo-walkthrough).
+Captured in journey order, from the landing page to the Skills Atlas. All ten follow Aina Rahman's
+resume uploaded in guest mode, with **Frontend Web Developer - Part-time to full-time** as the
+target career, so the fit and gap figures below are hers, not the Junior Data Analyst numbers used
+in the [walkthrough](#11-demo-walkthrough).
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/01-skills-atlas.png" alt="Skills Atlas: training supply choropleth of Malaysia by state" /></td>
-    <td width="50%"><img src="docs/screenshots/02-overview.png" alt="Overview dashboard with stat cards, skills bars and best career match" /></td>
+    <td width="50%"><img src="docs/screenshots/01-landing.png" alt="Landing hero: Your skills have a future. Jom find it." /></td>
+    <td width="50%"><img src="docs/screenshots/02-resume-profile.png" alt="Review your resume profile form with extracted details" /></td>
   </tr>
   <tr>
-    <td align="center"><b>1 · Skills Atlas</b><br/><sub>Training supply, hiring demand and the gap between them, state by state. Aina's Selangor is outlined in orange; the cluster selector and the Map/3D toggle sit above the choropleth.</sub></td>
-    <td align="center"><b>2 · Overview</b><br/><sub>Where the app lands after parsing: 10 evidenced skills, 8 career paths, an 83% top match, and a roadmap at 0 of 11 tasks.</sub></td>
+    <td align="center"><b>1 · Landing</b><br/><sub><em>Upload Resume as Guest</em> sends the file to the backend for parsing, and the original is discarded afterwards. <em>Try with Demo Profile</em> uses sample data and never sends a file. TVET partner logos scroll along the bottom.</sub></td>
+    <td align="center"><b>2 · Resume profile review</b><br/><sub>The fields extracted from the resume (name, qualification, field of study, experience and projects), shown for correction before they drive any scoring.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/03-landing.png" alt="Landing hero: Your skills have a future. Jom find it." /></td>
-    <td width="50%"><img src="docs/screenshots/04-demo-profile.png" alt="Review your demo profile form" /></td>
+    <td width="50%"><img src="docs/screenshots/03-overview.png" alt="Overview dashboard with stat cards, skills bars and best career match" /></td>
+    <td width="50%"><img src="docs/screenshots/04-skills-radar.png" alt="My Skills: 18-axis evidence radar chart with skill inspector" /></td>
   </tr>
   <tr>
-    <td align="center"><b>3 · Landing</b><br/><sub><em>Analyse My Resume</em> starts the upload; <em>Try with Demo Profile</em> loads a persona. The lock note is literal — the file never leaves the device.</sub></td>
-    <td align="center"><b>4 · Profile review</b><br/><sub>The parsed profile, shown before it drives anything. Every field is editable, so you can change an input and watch the outputs move.</sub></td>
+    <td align="center"><b>3 · Overview</b><br/><sub>Where the app lands after parsing: 10 evidenced skills, 1,008 career paths, a 71% top match and the MBTI badge (INTJ) beside <em>Explore Careers</em>.</sub></td>
+    <td align="center"><b>4 · My Skills</b><br/><sub>The 18-axis radar is hand-built inline SVG, no charting library. Picking an axis grades the claim: HTML/CSS at 4/5 reads as <em>demonstrated in substantial work</em>.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/05-skills-radar.png" alt="My Skills: 18-axis evidence radar chart with skill inspector" /></td>
-    <td width="50%"><img src="docs/screenshots/06-careers.png" alt="Explore Careers: ranked career cards with fit rings" /></td>
+    <td width="50%"><img src="docs/screenshots/05-careers.png" alt="Explore Careers: career cards with fit rings, matching skills and primary gaps" /></td>
+    <td width="50%"><img src="docs/screenshots/06-skill-gap.png" alt="Skill Gap: current evidence versus target requirement bars" /></td>
   </tr>
   <tr>
-    <td align="center"><b>5 · My Skills</b><br/><sub>The 18-axis radar is hand-built inline SVG, no charting library. Picking an axis grades the claim: Excel at 4/5 reads as <em>demonstrated in substantial work</em>.</sub></td>
-    <td align="center"><b>6 · Explore Careers</b><br/><sub>All eight paths ranked by fit, the target badged, top matches marked, and a plain-language <em>Why this matches you</em> under each card.</sub></td>
+    <td align="center"><b>5 · Explore Careers</b><br/><sub>1,008 paths with search, industry filter and sort by match score. Each card lists matching skills, primary gaps and a plain-language <em>Why this matches you</em>.</sub></td>
+    <td align="center"><b>6 · Skill Gap</b><br/><sub>Current evidence against each target level, bar by bar: 2 strong skills, 1 partial match and 2 priority gaps, led by JavaScript (1 of 4) and Troubleshooting (1 of 3).</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/07-skill-gap.png" alt="Skill Gap: current evidence versus target requirement bars" /></td>
-    <td width="50%"><img src="docs/screenshots/08-roadmap.png" alt="My Roadmap: four phases with tasks and progress" /></td>
+    <td width="50%"><img src="docs/screenshots/07-upskilling-hub.png" alt="Upskilling Hub: TVET programmes suggested for the user's skill gaps" /></td>
+    <td width="50%"><img src="docs/screenshots/08-roadmap.png" alt="My Roadmap: learning schedule, phased tasks and progress" /></td>
   </tr>
   <tr>
-    <td align="center"><b>7 · Skill Gap</b><br/><sub>Current evidence against each target level, bar by bar. Operations Coordinator needs one more point on four skills, so this persona has no priority gaps to chase.</sub></td>
-    <td align="center"><b>8 · My Roadmap</b><br/><sub>Four phases compressed to 5 hours a week, 11 tasks, an optional start date, and a <em>Next best action</em> that follows whatever is still open.</sub></td>
+    <td align="center"><b>7 · Upskilling Hub</b><br/><sub>308 TVET pathways filtered to the user's gaps, with skill, state, budget and qualification filters. Each programme can be added to the roadmap or opened on the TVET portal.</sub></td>
+    <td align="center"><b>8 · My Roadmap</b><br/><sub>A schedule at 5 hours a week with an optional start date. Each task explains <em>why</em> it matters and links a matching TVET course; progress sits at 2 of 11 tasks with a <em>Next best action</em>.</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/09-profile.png" alt="My Profile: profile details, career preferences and demo settings" /></td>
+    <td width="50%"><img src="docs/screenshots/09-profile.png" alt="My Profile: profile details, MBTI personality and guest settings" /></td>
+    <td width="50%"><img src="docs/screenshots/10-skills-atlas.png" alt="Skills Atlas: 3D map of the skills gap by Malaysian state" /></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><b>9 · My Profile</b><br/><sub>Interests, budget, weekly hours and learning mode live here, next to the controls that reset the journey. This is where the personalisation demo happens.</sub></td>
+    <td align="center"><b>9 · My Profile</b><br/><sub>Editable profile details, the MBTI avatar picker and guest settings: target career, selected resume (this session only) and Export Profile PDF.</sub></td>
+    <td align="center"><b>10 · Skills Atlas</b><br/><sub>Skills supply, industry demand and the gap between them, state by state, calibrated to live OpenDOSM data. Shown in 3D on <em>The gap</em> view; drag to orbit and scroll into districts.</sub></td>
   </tr>
 </table>
 
 > [!TIP]
-> Two screens still need captures: the **Upskilling Hub** (`#/upskilling`) and the **employer talent
-> search** (`/employer`). Add them as `10-upskilling.png` and `11-employer.png` and extend the table.
+> One screen still needs a capture: the **employer talent search** (`/employer`). Add it as
+> `11-employer.png` and extend the table.
 
 ---
 
@@ -168,7 +172,7 @@ Every feature below exists in the running app, not just in the pitch.
     <tr><td>3</td><td><b>Career preference setup</b> — interests, location, budget, weekly hours, learning mode, MBTI</td><td><code>#/profile</code></td></tr>
     <tr><td>4</td><td><b>Skills extraction and scoring</b> — every competency graded 0–5 against its evidence</td><td><code>#/skills</code></td></tr>
     <tr><td>5</td><td><b>Interactive skills dashboard</b> — hand-built SVG radar chart plus category bar meters, no charting library</td><td><code>#/skills</code></td></tr>
-    <tr><td>6</td><td><b>Career recommendation engine</b> — all eight paths ranked, top three badged</td><td><code>#/careers</code></td></tr>
+    <tr><td>6</td><td><b>Career recommendation engine</b> — all 1,008 paths ranked by the API, top three badged</td><td><code>#/careers</code></td></tr>
     <tr><td>7</td><td><b>Career compatibility score</b> — a fit ring split into its skill and interest components</td><td><code>#/careers</code>, career detail dialog</td></tr>
     <tr><td>8</td><td><b>Career explorer</b> — description, responsibilities, qualifications, requirements, progression ladder</td><td>career detail dialog</td></tr>
     <tr><td>9</td><td><b>Skills gap analysis</b> — strong / partial / priority-gap counters per role</td><td><code>#/gap</code></td></tr>
@@ -181,7 +185,7 @@ Every feature below exists in the running app, not just in the pitch.
     <tr><td>16</td><td><b>Practical project recommender</b> — role-specific portfolio briefs generated for IT careers</td><td>roadmap phase 3</td></tr>
     <tr><td>17</td><td><b>Skills Atlas</b> — an interactive Malaysia-wide map of training supply, industry demand and the gap between them, in 2D and 3D</td><td><code>#/atlas</code></td></tr>
     <tr><td>18</td><td><b>Employer talent search</b> — the same matching engine, pointed the other way</td><td><code>/employer</code></td></tr>
-    <tr><td>19</td><td><b>Holland Code (RIASEC) interest matching</b> — pick up to three letters, or take the free O*NET Interest Profiler first; roles with a closer Holland Code rank higher (browser demo only)</td><td><code>#/profile</code>, <code>#/careers</code></td></tr>
+    <tr><td>19</td><td><b>Holland Code (RIASEC) interest matching</b> — pick up to three letters, or take the free O*NET Interest Profiler first; roles with a closer Holland Code rank higher (scored by the API, not yet by the employer site)</td><td><code>#/profile</code>, <code>#/careers</code></td></tr>
     <tr><td>20</td><td><b>PDF export</b> — server-generated, print-ready documents in the app's own design language (Manrope type, vector radar chart, no screenshots): a <em>profile overview</em> (skills radar, evidence levels, chosen career, prioritised gaps, roadmap snapshot) and the <em>full roadmap</em> (fit stats, all four phases with checkboxes, course cards, focus skills). PDFs always reflect the current stored state, including task completion</td><td><code>GET /api/me/profile.pdf</code>, <code>GET /api/me/roadmap.pdf</code> · "Download PDF" on <code>#/roadmap</code>, "Export Profile PDF" on <code>#/profile</code></td></tr>
   </tbody>
 </table>
@@ -217,19 +221,21 @@ Two personas carry the demo, chosen to sit on opposite sides of the TVET divide:
 YTL-Hackathon/
 ├── frontend/          Next.js 16 app, static export, both demo sites
 │   ├── app/candidate/     job-seeker shell (header, sidebar, dialogs)
+│   ├── app/login/, app/signup/   Supabase email/password sign-in and sign-up
 │   ├── app/employer/      employer talent search
 │   └── public/js/         the SPA, API client (api.js, config.js), mock careers and skills, Skills Atlas
 ├── backend/           Express 5 API: Supabase Postgres for application data and the course catalogue
 │   ├── src/domain/        pure engine: scoring, roadmap, assessment, resume mapping
 │   ├── src/ai/            rule adapter · ILMU LLM adapter · ILMU resume client · DeepSeek OCR fallback · roadmap planner
 │   ├── src/routes/        thin HTTP layer
-│   ├── src/services/      catalogue cache (Supabase), journeys, training, profile
+│   ├── src/services/      catalogue cache (Supabase), careers, journeys, training, profile, PDF export
+│   ├── src/pdf/           PDF layout and vector radar chart for the exports
 │   ├── src/import/        cleaning and skill keywords for the course import
-│   ├── scripts/           import, translate and skill-mapping tools for the catalogue
+│   ├── scripts/           import, translate and skill-mapping tools for the course and job catalogues
 │   ├── supabase/          catalogue schema, application schema and generated seed SQL
 │   └── test/              101 tests, including prototype-parity assertions
 ├── slide deck/        the pitch deck (jom-kerja-lah.html)
-└── docs/screenshots/  the nine captures in section 2
+└── docs/screenshots/  the ten captures in section 2
 ```
 
 ```mermaid
@@ -250,12 +256,13 @@ flowchart TB
 ```
 
 > [!IMPORTANT]
-> **Current state of wiring.** The candidate app now talks to the API. The course catalogue (from
-> Supabase) and each persona's profile, target career, saved pathways and roadmap come from the backend,
-> so **the backend must be running** for the Upskilling Hub and roadmap to work. If it is down the app
-> shows an error with a retry button, not fake data. Career matching, the skills radar, Holland Code and
-> MBTI are still computed in the browser (the backend implements the same career maths, pinned by parity
-> tests), and the employer site still uses its own mock candidates.
+> **Current state of wiring.** The candidate app talks to the API. The course catalogue, the career
+> catalogue (from Supabase) and each persona's profile, MBTI, Holland Code, target career, saved pathways
+> and roadmap come from the backend, so **the backend must be running** for the app to work fully.
+> Careers are ranked by the API (`GET /api/careers?sort=match`), including the Holland Code signal; if
+> that call fails the browser falls back to its 8 fixture careers. If the course API is down the
+> Upskilling Hub shows an error with a retry button, not fake data. The skills radar is still drawn in
+> the browser, and the employer site still uses its own mock candidates.
 
 ---
 
@@ -465,6 +472,23 @@ Every step can be re-run safely. Skill keywords (English and Malay) live in
 `backend/src/import/skill-keywords.js`. If several people share one Supabase project, tell the team before
 re-running a `--write` step, because it changes everyone's data.
 
+### Loading the job catalogue
+
+The 8 curated careers come from the seed. The other 1,000 are illustrative jobs in the same schema,
+generated by [`scripts/generate-jobs-xlsx.py`](scripts/generate-jobs-xlsx.py) with their state
+distribution calibrated to OpenDOSM labour-force data (`scripts/opendosm-lfs-qtr-state.json`). The
+result is [`jobs-catalogue-1000.xlsx`](jobs-catalogue-1000.xlsx) at the repository root, with `Jobs` and
+`Job Requirements` sheets. To load it into Supabase, from `backend/`:
+
+```bash
+npm run jobs:import:xlsx                       # reads ../jobs-catalogue-1000.xlsx
+npm run jobs:import:xlsx -- path/to/jobs.xlsx  # or another workbook in the same layout
+```
+
+The script needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. It has no dry run: it upserts the
+`jobs` rows and replaces their requirements, interest tags, responsibilities, progression, project briefs
+and employers. It expects exactly 1,000 jobs and stops otherwise. Re-running it gives the same result.
+
 ### Optional local SQLite import (offline tool)
 
 This separate tool imports the scraper's 20-column `Courses` worksheet into a local SQLite
@@ -518,6 +542,8 @@ Responses use one envelope: `{ "data": ... , "meta": ... }` or `{ "error": { "co
 | `PUT` | `/me/skills` | ✔ | bulk-upsert evidence scores |
 | `PATCH` | `/me/skills/:skillId` | ✔ | update one score |
 | `PUT` | `/me/interests` | ✔ | replace the interest set |
+| `PUT` | `/me/onboarding` | ✔ | save profile fields, interests and skill scores in one transaction and mark the journey started |
+| `POST` | `/me/profile/sample-reset` | ✔ | restore a demo persona's original sample profile (409 for non-demo users) |
 | `GET` | `/skills` · `/interests` | – | catalogues and the evidence legend |
 | `GET` | `/locations` | – | seeded profile and training locations |
 | `GET` | `/atlas` | – | seeded skills atlas: 10 clusters and state supply/demand metrics |
@@ -592,7 +618,7 @@ changes the published numbers.
 to three letters (Realistic, Investigative, Artistic, Social, Enterprising, Conventional), strongest
 first. Users who do not know their code can open the free
 [O*NET Interest Profiler](https://www.mynextmove.org/explore/ip) from the same section, then come back
-and pick their top three. Each of the eight roles carries its own three-letter code. Letters are
+and pick their top three. Each role carries its own three-letter code (`jobs.holland_code`). Letters are
 weighted 3 / 2 / 1 by rank:
 
 ```
@@ -602,9 +628,11 @@ fit          = round(0.70 × skillsMatch + 0.15 × interestMatch + 0.15 × holla
 
 With no letters selected the original `0.85 / 0.15` formula applies unchanged, so existing demo results
 do not move. When letters are selected, the role card adds a line such as "Holland Code ICE is a 85%
-match with your ICR." The selection is saved with the persona's other preferences. The logic lives in
-`frontend/public/js/app.js` (`hollandMatch`, `compatibility`) and the role codes in
-`frontend/public/js/mock-data.js` (`jobHolland`). The backend API and employer site do not use it yet.
+match with your ICR." The selection is saved to the Supabase profile (`profiles.holland_codes_json`).
+The API computes it in `backend/src/domain/scoring.js` (`hollandMatch`, `compatibility`) when it ranks
+careers. The browser keeps the same logic in `frontend/public/js/app.js` for its fixture fallback and for
+the "Holland Code … match" line, which reads role codes from `frontend/public/js/mock-data.js`
+(`jobHolland`) and so appears only on the 8 curated roles. The employer site does not use it yet.
 
 **Course relevance** sums the priorities of the gaps a programme closes (its skills come from the
 `course_skills` table), then breaks ties on learning mode
@@ -658,7 +686,7 @@ Built-in reference counts plus a live Supabase catalogue snapshot and production
 | English course titles | **476 available** | the live catalogue still has 2,218 programmes without English titles and 2,215 with Malay descriptions but no English translation |
 | Known tuition flags | **194 free / 21,407 unknown** | unknown means the portal did not state whether tuition is free; it is not a price quote |
 | MBTI types | **16** | with generated persona art |
-| Holland (RIASEC) types | **6** | with an illustrative three-letter code on each of the 8 careers (browser demo) |
+| Holland (RIASEC) types | **6** | with an illustrative three-letter code on each career |
 | Demo personas | **2** | Aina (IT diploma) and Amir (SPM + workshop) |
 | Employer candidates | **12** | 10 shared, 2 exclusive |
 | Atlas states / districts | **14 / 158** | official/open boundary geometry used by the frontend |
@@ -667,7 +695,7 @@ Built-in reference counts plus a live Supabase catalogue snapshot and production
 Skills, interests, careers, locations, Atlas clusters/metrics and demo personas are curated reference data defined in `backend/src/db/seed-data.js` and generated into `backend/supabase/seed.sql`. Apply the generated SQL or run `npm run db:seed` from `backend/`; reruns are safe, and seed validation **fails loudly** if any job's requirement weights do not sum to 1.0 or a skill reference is missing. Counts above describe the current public API/catalogue and the frontend fallback, not necessarily a newly seeded database.
 
 <details>
-<summary><b>The eight career paths</b></summary>
+<summary><b>The eight curated career paths</b></summary>
 
 Junior Data Analyst · Business Intelligence Analyst · Frontend Web Developer · IT Support Technician ·
 Digital Marketing Executive · Operations Coordinator · Automotive Technician · Industrial Maintenance Technician
@@ -713,6 +741,11 @@ silently:
 | `ilmu-resume.test.js` | ILMU chat-completions request, local PDF/DOCX text extraction, unreadable documents rejected before any call, busy/unavailable/incomplete provider errors (mocked; no paid API calls) |
 | `deepseek-ocr.test.js` | PDF/DOCX multipart OCR, structured extraction, environment settings, provider errors and incomplete output (mocked provider; no paid API calls) |
 | `import-tvet.test.js` | schema migration preserves references, imports are repeatable and atomic, missing data stays unknown, imported course shapes work in training and roadmaps using an injected test catalogue |
+| `course-ranking.test.js` | ILMU course reranking keeps only catalogue IDs and falls back to the deterministic order |
+| `dosm-demand.test.js` | per-state demand indices derived from OpenDOSM, and a 502 when OpenDOSM is unreachable (mocked) |
+| `export-pdf.test.js` | profile and roadmap PDFs, with and without a chosen career, completed tasks checked off, a clean failure before a roadmap exists |
+| `frontend-contract.test.js` | response shapes the candidate SPA relies on: demo session, onboarding, profile aliases, career cards, frozen roadmap snapshots, sample reset |
+| `postgres-adapter.test.js` | placeholder translation, row and affected counts, commit and rollback in the Postgres adapter used for Supabase |
 
 Parity is the point: the assertions encode the **frontend prototype's** published numbers, so the engine
 and the UI cannot quietly disagree.

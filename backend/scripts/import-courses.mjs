@@ -2,9 +2,10 @@
 //   TVET_XLSX=../tvet_courses.xlsx node scripts/import-courses.mjs
 //   ... node scripts/import-courses.mjs --write
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { transform } from '../src/import/tvet-transform.js';
+import { buildCourseSkillLinks } from '../src/import/skill-keywords.js';
 
 const FILE = process.env.TVET_XLSX ?? '../tvet_courses.xlsx';
 const reader = fileURLToPath(new URL('./read-tvet-xlsx.py', import.meta.url));
@@ -65,6 +66,25 @@ if (process.argv.includes('--write')) {
   await upsert('institutions', result.institutions);
   await upsert('courses', result.courses.map(withoutEnglish));
   await upsert('course_offerings', result.offerings);
+  const translations = existsSync('data/translations.json')
+    ? JSON.parse(readFileSync('data/translations.json', 'utf8'))
+    : {};
+  const skillLinks = buildCourseSkillLinks(result.courses, translations);
+  const { error: deleteLinksError } = await supabase
+    .from('course_skills')
+    .delete()
+    .like('matched_by', 'keyword%');
+  if (deleteLinksError) throw new Error(`course_skills: ${deleteLinksError.message}`);
+  for (let i = 0; i < skillLinks.length; i += 500) {
+    const { error } = await supabase
+      .from('course_skills')
+      .insert(skillLinks.slice(i, i + 500));
+    if (error) throw new Error(`course_skills: ${error.message}`);
+  }
+  const { count: skillLinkCount } = await supabase
+    .from('course_skills')
+    .select('*', { count: 'exact', head: true });
+  console.log(`  course_skills      rebuilt ${skillLinks.length}, table now has ${skillLinkCount}`);
   console.log('Done.');
 } else {
   console.log('\n(dry run: add --write to save to Supabase)');

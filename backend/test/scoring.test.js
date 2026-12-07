@@ -78,3 +78,20 @@ test('course relevance sums priorities for positive gaps only', () => {
   assert.ok(Math.abs(ranked[0].relevance - 0.9) < 1e-9);
   assert.ok(Math.abs(ranked[1].relevance - 0.9) < 1e-9);
 });
+
+test('generic skills do not make unrelated programmes top recommendations', () => {
+  const gaps = [
+    { skillId: 'javascript', gap: 4, weight: 0.30, priority: 1.20 },
+    { skillId: 'web', gap: 3, weight: 0.20, priority: 0.60 },
+    { skillId: 'troubleshoot', gap: 5, weight: 0.20, priority: 1.00 },
+    { skillId: 'communication', gap: 4, weight: 0.15, priority: 0.60 },
+    { skillId: 'teamwork', gap: 3, weight: 0.15, priority: 0.45 }
+  ];
+  const courses = [
+    { id: 'aircon', title: 'Air Conditioning Diploma', skillIds: ['troubleshoot', 'communication', 'teamwork'], mode: 'In person', location: 'Selangor' },
+    { id: 'mobile', title: 'Mobile Application Development', skillIds: ['javascript', 'web'], mode: 'In person', location: 'Selangor' }
+  ];
+  const ranked = rankedCourses(courses, gaps, { learningMode: 'In person', location: 'Selangor' });
+  assert.equal(ranked[0].id, 'mobile');
+  assert.equal(ranked[1].relevance, 0);
+});

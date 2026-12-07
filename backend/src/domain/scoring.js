@@ -64,11 +64,22 @@ export function courseInLocation(course, location) {
 
 export function rankedCourses(courses, gaps, profile = {}) {
   const positive = gaps.filter(item => item.gap > 0);
+  // Communication, teamwork, reporting and troubleshooting appear in almost every
+  // technical catalogue programme. They are useful gap signals, but not enough to
+  // make an HVAC or automotive programme relevant to a software role.
+  const genericGapSkills = new Set(['communication', 'teamwork', 'reporting', 'troubleshoot']);
+  const roleSpecific = positive.filter(item => !genericGapSkills.has(item.skillId));
+  const fallback = positive.filter(item => genericGapSkills.has(item.skillId));
   return courses.map(course => ({
     ...course,
-    relevance: positive
+    relevance: roleSpecific
       .filter(item => course.skillIds.includes(item.skillId))
       .reduce((sum, item) => sum + item.priority, 0)
+      + (
+        roleSpecific.length === 0
+          ? fallback.filter(item => course.skillIds.includes(item.skillId)).reduce((sum, item) => sum + item.priority, 0)
+          : 0
+      )
   })).sort((a, b) => b.relevance - a.relevance
     || Number(b.mode === profile.learningMode) - Number(a.mode === profile.learningMode)
     || Number(courseInLocation(b, profile.location)) - Number(courseInLocation(a, profile.location))

@@ -1230,7 +1230,7 @@ function roadmapView() {
       <aside class="panel dashboard-panel roadmap-status">
         <h2>Your progress</h2><div id="roadmap-progress" role="status">${roadmapProgressMarkup(progress)}</div>
         <h3 class="small-heading">Next best action</h3><p id="next-action">${progress.next?.title || 'All tasks in this roadmap are complete.'}</p>
-        <div class="stacked-buttons">${goButton('Add training', 'upskilling', 'secondary', 'plus')}${button('Reset Progress', 'reset-roadmap', { style: 'plain' })}</div>
+        <div class="stacked-buttons">${button('Download PDF', 'download-roadmap-pdf', { style: 'secondary', mark: 'down' })}${goButton('Add training', 'upskilling', 'secondary', 'plus')}${button('Reset Progress', 'reset-roadmap', { style: 'plain' })}</div>
         ${notice('Task completion measures progress through your plan. Evidence scores are edited in My Profile.')}
       </aside>
     </div>` : emptyState('route', 'Your plan is ready to generate', 'Set your weekly learning time to see the foundation, training, project and job preparation tasks.')}`;
@@ -1287,6 +1287,7 @@ function settingsView() {
         ${notice(accountMode ? 'Your profile, skills, MBTI, Holland Code, target career, saved pathways and roadmap are saved to your account. The original resume is discarded after processing.' : guestMode ? 'Your profile, skills and progress are saved to this guest session. The original resume is discarded after processing.' : 'Your profile, target career, saved pathways, roadmap, MBTI and Holland picks are saved on the server for this demo session. The chosen resume file is never stored.', 'lock')}
         ${goButton('How scores work', 'skills', 'plain', 'info')}
         ${goButton('Upload New Resume', 'upload', 'plain', 'upload')}
+        ${button('Export Profile PDF', 'download-profile-pdf', { style: 'secondary', mark: 'down' })}
         ${accountMode ? '<button type="button" class="button button-secondary" data-action="sign-out">Sign out</button>' : guestMode ? '<a class="button button-secondary" href="/signup">Create an account</a>' : `${button('Reset Demo', 'reset-demo', { style: 'secondary' })}${button('Clear Saved Demo Progress', 'clear-saved', { style: 'secondary' })}`}
       </aside>
     </div>`;
@@ -1801,6 +1802,26 @@ const actions = {
   'add-course': addCourse,
   'reset-roadmap'() {
     confirmation('Reset roadmap progress?', 'All tasks in this plan will become incomplete. Your target, schedule and learning pathways will stay in place.', 'confirm-reset-roadmap', '', 'Reset progress');
+  },
+  async 'download-roadmap-pdf'() {
+    const token = state.persona === 'account' ? window.JKL_AUTH_TOKEN : tokens[state.persona];
+    try {
+      await jklApi.download('/me/roadmap.pdf', { token });
+      notify('Roadmap PDF downloaded.');
+    } catch (error) {
+      notify(error.code === 'ROADMAP_REQUIRED'
+        ? 'Generate your roadmap first, then download the PDF.'
+        : 'Could not download the PDF: ' + error.message);
+    }
+  },
+  async 'download-profile-pdf'() {
+    const token = state.persona === 'account' ? window.JKL_AUTH_TOKEN : tokens[state.persona];
+    try {
+      await jklApi.download('/me/profile.pdf', { token });
+      notify('Profile overview PDF downloaded.');
+    } catch (error) {
+      notify('Could not download the PDF: ' + error.message);
+    }
   },
   async 'confirm-reset-roadmap'() {
     try {

@@ -12,7 +12,7 @@
 
 [![Frontend](https://img.shields.io/badge/frontend-Next.js%2016%20·%20React%2019-e65536?style=flat-square)](frontend/)
 [![Backend](https://img.shields.io/badge/backend-Node%2024%20·%20Express%205%20·%20Supabase%20Postgres-087a63?style=flat-square)](backend/)
-[![Tests](https://img.shields.io/badge/tests-87%20passing-e5f5ed?style=flat-square&labelColor=087a63&color=087a63&logo=node.js&logoColor=e5f5ed)](backend/test/)
+[![Tests](https://img.shields.io/badge/tests-95%20passing-e5f5ed?style=flat-square&labelColor=087a63&color=087a63&logo=node.js&logoColor=e5f5ed)](backend/test/)
 [![AI](https://img.shields.io/badge/AI-rule%20engine%20%2B%20ILMU%20%2B%20DeepSeek%20fallback-173c35?style=flat-square)](backend/src/ai/)
 
 > **Our mission:** to bridge the gap between education, skills development and employment in Malaysia,
@@ -182,6 +182,7 @@ Every feature below exists in the running app, not just in the pitch.
     <tr><td>17</td><td><b>Skills Atlas</b> — an interactive Malaysia-wide map of training supply, industry demand and the gap between them, in 2D and 3D</td><td><code>#/atlas</code></td></tr>
     <tr><td>18</td><td><b>Employer talent search</b> — the same matching engine, pointed the other way</td><td><code>/employer</code></td></tr>
     <tr><td>19</td><td><b>Holland Code (RIASEC) interest matching</b> — pick up to three letters, or take the free O*NET Interest Profiler first; roles with a closer Holland Code rank higher (browser demo only)</td><td><code>#/profile</code>, <code>#/careers</code></td></tr>
+    <tr><td>20</td><td><b>PDF export</b> — server-generated, print-ready documents in the app's own design language (Manrope type, vector radar chart, no screenshots): a <em>profile overview</em> (skills radar, evidence levels, chosen career, prioritised gaps, roadmap snapshot) and the <em>full roadmap</em> (fit stats, all four phases with checkboxes, course cards, focus skills). PDFs always reflect the current stored state, including task completion</td><td><code>GET /api/me/profile.pdf</code>, <code>GET /api/me/roadmap.pdf</code> · "Download PDF" on <code>#/roadmap</code>, "Export Profile PDF" on <code>#/profile</code></td></tr>
   </tbody>
 </table>
 
@@ -226,7 +227,7 @@ YTL-Hackathon/
 │   ├── src/import/        cleaning and skill keywords for the course import
 │   ├── scripts/           import, translate and skill-mapping tools for the catalogue
 │   ├── supabase/          catalogue schema, application schema and generated seed SQL
-│   └── test/              87 tests, including prototype-parity assertions
+│   └── test/              95 tests, including prototype-parity assertions
 ├── slide deck/        the pitch deck (jom-kerja-lah.html)
 └── docs/screenshots/  the nine captures in section 2
 ```
@@ -525,6 +526,8 @@ Responses use one envelope: `{ "data": ... , "meta": ... }` or `{ "error": { "co
 | `GET` `POST` | `/me/roadmap` | ✔ | derive, generate or regenerate the plan |
 | `PATCH` | `/me/roadmap/tasks/:taskId` | ✔ | toggle a task |
 | `POST` | `/me/roadmap/reset-progress` | ✔ | clear completions, keep the plan |
+| `GET` | `/me/roadmap.pdf` | ✔ | the full roadmap as a print-ready PDF (409 with `ROADMAP_REQUIRED` until one is generated) |
+| `GET` | `/me/profile.pdf` | ✔ | profile overview PDF: skills radar, evidence levels, chosen career, gaps |
 | `DELETE` | `/me/journey` · `/me` | ✔ | clear the journey · delete demo user data (registered accounts are blocked) |
 | `POST` | `/parse-resume?mode=&persist=` | ✔ | multipart PDF/DOCX → structured profile + skill evidence |
 | `POST` | `/ai/assessment` | ✔ | free-text narrative → detected skills and interests |
@@ -689,7 +692,7 @@ memory, so nothing personal is uploaded during the demo.
 cd backend && npm test
 ```
 
-**87 tests, 0 failures.** They run against in-memory SQLite and a built-in 10-course fixture (never a live Supabase project) and cover behavior that could otherwise drift
+**95 tests, 0 failures.** They run against in-memory SQLite and a built-in 10-course fixture (never a live Supabase project) and cover behavior that could otherwise drift
 silently:
 
 | Suite | Guards |

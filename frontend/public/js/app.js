@@ -119,7 +119,6 @@ let reviewReturn = 'welcome';
 // ── Server sync: the API stores each persona's profile, target, saved courses and roadmap ──
 const tokenKey = 'jomworklah-sessions-v1';
 const hydrated = {};
-const careerSnapshots = {};
 const tokens = (() => {
   try {
     return JSON.parse(localStorage.getItem(tokenKey)) || {};
@@ -272,30 +271,20 @@ async function loadCareers(personaId = state.persona) {
   try {
     const { data } = await call('get', '/careers?sort=match', undefined, personaId);
     if (!Array.isArray(data) || !data.length) return;
-    const prevById = Object.fromEntries(jobs.map(job => [job.id, job]));
-    careerSnapshots[personaId] = Object.fromEntries(data.map(job => [job.id, job]));
-    jobs.splice(0, jobs.length, ...data.map(job => {
-      const { fit, skillsMatch, interestMatch, hollandMatch: _hm, matchingSkills, priorityGaps, interestAligned, ...definition } = job;
-      const previous = prevById[job.id];
-      return {
-        ...definition,
-        employers: Array.isArray(job.employers) && job.employers.length ? job.employers : (previous?.employers ?? []),
-        hollandCode: job.hollandCode || previous?.hollandCode || jobHolland[job.id] || null,
-        project: job.projects ?? job.project ?? []
-      };
-    }));
+    jobs.splice(0, jobs.length, ...data.map(job => ({
+      ...job,
+      __fromApi: true,
+      project: job.projects ?? job.project ?? []
+    })));
     jobIndex = Object.fromEntries(jobs.map(job => [job.id, job]));
   } catch (error) {
     console.warn('[jomworklah] Using fixture career data:', error.message);
   }
-  if (['careers', 'dashboard', 'gap'].includes(state.view) && personaId === state.persona) draw();
+  if (['careers', 'dashboard', 'gap'].includes(state.view)) draw();
 }
 
 // ── Course catalogue (loaded from the API; Supabase is the source) ──
-const catalogue = {
-  status: 'loading', error: '', states: [], count: 0, source: '',
-  sourceUpdatedAt: null, freshness: 'unknown', quality: null
-};
+const catalogue = { status: 'loading', error: '', states: [], count: 0, source: '' };
 const courseDetailCache = {};
 const levelLabels = {
   short_course: 'Short course', certificate: 'Certificate', diploma: 'Diploma',
@@ -357,9 +346,6 @@ async function loadCatalogue(redraw = false) {
     catalogue.states = meta.states;
     catalogue.count = meta.count;
     catalogue.source = meta.source;
-    catalogue.sourceUpdatedAt = meta.sourceUpdatedAt || null;
-    catalogue.freshness = meta.freshness || 'unknown';
-    catalogue.quality = meta.quality || null;
     dropUnknownCourses();
     catalogue.status = 'ready';
   } catch (error) {
@@ -744,7 +730,7 @@ function hollandCodes() {
 
 function hollandMatch(job) {
   const mine = hollandCodes();
-  const theirs = (job.hollandCode || jobHolland[job.id] || '').split('');
+  const theirs = (jobHolland[job.id] || '').split('');
   if (!mine.length || !theirs.length) return null;
   const weights = [3, 2, 1];
   let total = 0;
@@ -765,15 +751,10 @@ function compatibility(job) {
   return Math.round(.70 * skillsMatch + .15 * interestMatch + .15 * holland);
 }
 
-function careerFit(job, personaId = state.persona) {
-  const apiJob = careerSnapshots[personaId]?.[job.id];
-  return apiJob ? apiJob.fit : compatibility(job);
-}
-
 function rankedJobs() {
   return jobs.map(job => ({
     ...job,
-    fit: careerFit(job)
+    fit: job.__fromApi ? job.fit : compatibility(job)
   })).sort((a, b) => b.fit - a.fit || a.title.localeCompare(b.title));
 }
 
@@ -978,7 +959,7 @@ function jobCard(job, featured) {
     <p class="label">${job.sector}</p><h2>${job.title}</h2><p>${job.summary}</p>
     <div class="card-details"><div><strong>Matching skills</strong><div class="chips">${matched.length ? matched.map(item => chip(item)).join('') : '<span>None in the sample profile</span>'}</div></div>
     <div><strong>Primary gaps</strong><div class="chips">${priority.length ? priority.map(item => chip(item, true)).join('') : chip('Sample requirements covered')}</div></div>
-    <div><strong>Why this matches you</strong><p>${reason}${interest ? ' It also aligns with your interests.' : ''}${hollandMatch(job) === null ? '' : ` Holland Code ${job.hollandCode || jobHolland[job.id]} is a ${hollandMatch(job)}% match with your ${hollandCodes().join('')}.`}</p></div></div>
+    <div><strong>Why this matches you</strong><p>${reason}${interest ? ' It also aligns with your interests.' : ''}${hollandMatch(job) === null ? '' : ` Holland Code ${jobHolland[job.id]} is a ${hollandMatch(job)}% match with your ${hollandCodes().join('')}.`}</p></div></div>
     ${employerLogos(job)}
     <div class="button-row">${button('Explore Role', 'role', { style: 'secondary', value: job.id })}${selected ? goButton('View Skill Gap', 'gap') : button('Choose as Target', 'target', { value: job.id, mark: 'arrow' })}</div>
   </article>`;
@@ -1008,7 +989,7 @@ function careersView() {
 function roleDetails(id) {
   const job = jobIndex[id];
   openModal(job.title, `<div class="modal-body">
-    <div class="section-head"><p class="label">${job.sector}</p>${fitRing(careerFit(job))}</div><p class="modal-summary">${job.summary}</p>
+    <div class="section-head"><p class="label">${job.sector}</p>${fitRing(compatibility(job))}</div><p class="modal-summary">${job.summary}</p>
     <h3>Typical responsibilities</h3><ul class="responsibility-list">${job.responsibilities.map(item => `<li>${item}</li>`).join('')}</ul>
     <h3>Sample skill requirements</h3><div class="mini-requirements">${job.requirements.map(item => `<div><span>${skillName(item.skillId)}</span><i class="meter" style="--lv:${Number(item.level) || 0}" aria-hidden="true"></i><strong>${item.level} / 5</strong></div>`).join('')}</div>
     <h3>Typical qualifications</h3><p>${job.qualification}</p>
@@ -1020,7 +1001,7 @@ function roleDetails(id) {
 
 // "Why this career fits you": text from GET /careers/:id (written by the ILMU adapter, or the rule-based fallback).
 const fitExplanations = {};
-const fitKey = job => [state.persona, job.id, JSON.stringify(profile().scores), JSON.stringify(profile().interests), JSON.stringify(hollandCodes())].join('|');
+const fitKey = job => [state.persona, job.id, JSON.stringify(profile().scores)].join('|');
 function fitExplanationPanel(job) {
   const entry = fitExplanations[fitKey(job)];
   const body = !entry || entry.status === 'loading'
@@ -1177,18 +1158,8 @@ function trainingView() {
   const role = targetJob() || rankedJobs()[0];
   const withAll = (list, heading) => [['All', heading], ...list];
   const availableSkills = [...new Set(courses.flatMap(item => item.skillIds))].sort((a, b) => skillName(a).localeCompare(skillName(b)));
-  const checkedDate = catalogue.sourceUpdatedAt
-    ? new Date(catalogue.sourceUpdatedAt).toLocaleDateString('en-MY', { dateStyle: 'medium' })
-    : null;
-  const quality = catalogue.quality || {};
-  const sourceStatus = catalogue.freshness === 'stale'
-    ? `Source data was last scraped ${checkedDate || 'more than 90 days ago'} and may be out of date.`
-    : catalogue.freshness === 'partial'
-      ? `Source data was last scraped ${checkedDate || 'on mixed dates'}; some offerings are over 90 days old or undated.`
-      : checkedDate ? `Source data last scraped ${checkedDate}.` : 'The source scrape date is unavailable.';
-  const qualityStatus = `${quality.coursesWithoutSkillLinks ?? 0} programmes have no mapped skills; ${quality.offeringsWithUnknownFee ?? 0} offerings have no confirmed fee; ${quality.offeringsWithoutScrapeDate ?? 0} have no scrape date; ${quality.coursesWithUntranslatedDescription ?? 0} descriptions have no English translation.`;
   return `${title('Upskilling hub', 'Training that closes your skills gap', 'TVET programmes for ' + role.title + ', ranked by the skills you still need.')}
-    ${notice(`TVET Malaysia portal data · ${catalogue.count.toLocaleString()} programmes. ${sourceStatus} ${qualityStatus} English descriptions are machine-translated from Malay. Confirm intake dates, fees and eligibility with each institution.`)}
+    ${notice('Courses come from the TVET Malaysia portal (tvet.gov.my). This is a sample of the first 1,000 listings, and English text is machine-translated from Malay. Check intake dates, fees and eligibility with each institution.')}
     <div class="filter-chips view-filters">${[['suggested', 'Suggested for your gaps'], ['all', 'All pathways']].map(([value, label]) => button(label, 'training-view', { style: 'filter', value, attrs: `aria-pressed="${f.view === value}"` })).join('')}</div>
     <div class="panel filter-bar training-filters">
       ${selectField('skill', 'Skill', withAll(availableSkills.map(id => [id, skillName(id)]), 'All skills'), f.skill, 'data-training')}
@@ -1369,8 +1340,6 @@ async function reviewPersona(id, from, keepFile = false) {
       notify('Could not reach the server: ' + error.message);
       return;
     }
-  } else if (!careerSnapshots[id]) {
-    await loadCareers(id);
   }
   const changed = state.persona !== id;
   const enteringDemo = state.view === 'welcome' || state.view === 'upload';
@@ -1597,7 +1566,6 @@ async function saveProfile(form) {
       ...(preferences.mbti ? { mbti: preferences.mbti } : {}), holland: preferences.holland
     }, personaId);
     applyMe(personaId, data);
-    await loadCareers(personaId);
   } catch (error) {
     notify('Could not save your profile: ' + error.message);
     return;
@@ -1630,7 +1598,6 @@ async function resetDemo(all) {
     for (const id of demoPersonaKeys) {
       delete tokens[id];
       delete hydrated[id];
-      delete careerSnapshots[id];
     }
     saveTokens();
   }
@@ -1734,7 +1701,6 @@ const actions = {
     try {
       const { data } = await call('post', '/me/profile/sample-reset');
       applyMe(state.persona, data);
-      await loadCareers(state.persona);
     } catch (error) {
       notify('Could not restore the sample profile: ' + error.message);
       return;

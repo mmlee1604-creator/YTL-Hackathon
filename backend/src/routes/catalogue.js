@@ -54,16 +54,11 @@ export function catalogueRouter() {
     const db = req.app.locals.db;
     const courses = loadCourses(db);
     const states = [...new Set(courses.flatMap(course => course.locations ?? [course.location]).filter(Boolean))].sort();
-    const info = catalogueInfo();
     res.json({
       data: courses.map(course => courseView(course)),
       meta: {
         count: courses.length,
-        source: info.source,
-        sourceUpdatedAt: info.sourceUpdatedAt,
-        loadedAt: info.loadedAt,
-        freshness: info.freshness,
-        quality: info.quality,
+        source: catalogueInfo().source,
         states,
         providers: providersMapView(loadProviders(db))
       }

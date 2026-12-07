@@ -256,12 +256,6 @@ flowchart TB
 > MBTI are still computed in the browser (the backend implements the same career maths, pinned by parity
 > tests), and the employer site still uses its own mock candidates.
 
-Skills, interests, career definitions and requirements, demo profile templates, work locations, and
-Skills Atlas summary metrics are also stored in the Supabase application schema and served through the
-API. `backend/src/db/seed-data.js` is the versioned seed source used to generate `backend/supabase/seed.sql`;
-the browser's bundled values are startup/offline fixtures. The detailed Atlas boundary geometry and
-illustrative employer candidate cards remain static assets because they are presentation/demo data.
-
 ---
 
 ## 7. Quick Start
@@ -743,7 +737,7 @@ Brand palette, for reference: paper `#f5f3ec`, ink `#173c35`, teal `#087a63`, ac
 
 The pitch is stronger when the numbers are trustworthy, so the boundaries are stated in the product itself.
 
-- **The course catalogue is a sample of real listings.** It holds the first 1,000 of about 21,600 programmes on the TVET portal, so coverage is partial. Intake dates, fees, eligibility and recognition must be confirmed with each institution. The export has no prices, so `fee` is `0` only where tuition is explicitly free and otherwise unknown. English text is machine-translated from Malay and has not been proofread. The API reports the newest source scrape date, freshness (current, partial, stale or unknown), and completeness counts for missing skill links, fees, URLs, translations and scrape dates; “stale” means at least 80% of dated offerings are over 90 days old. See `/api/health` and `/api/courses`.
+- **The course catalogue is a sample of real listings.** It holds the first 1,000 of about 21,600 programmes on the TVET portal, so coverage is partial. Intake dates, fees, eligibility and recognition must be confirmed with each institution. The export has no prices, so `fee` is `0` only where tuition is explicitly free and otherwise unknown. English text is machine-translated from Malay and has not been proofread.
 - **The catalogue skews technical.** Almost no programme teaches Excel, Python, JavaScript or reporting, so data and business careers get weak course recommendations, while automotive, electrical and mechanical roles get many. About half of the programmes match none of the 18 skills (for example bricklaying or fashion) and appear only in search. Skill links come from keyword matching, so a few are wrong.
 - **Programmes are long.** Most last 1.5 to 3 years, not the weeks the original roadmap assumed, and the export has no delivery mode, so every programme is treated as on-campus. The roadmap now labels each course as a short course or a full qualification and prefers shorter options, but its four phases still last only a few weeks, so a diploma task covers choosing and applying, not completing it.
 - **AI roadmap wording is not fact-checked.** The prompt limits ILMU to the supplied facts and the reply is validated for structure, task IDs and length, but the free-text "why" lines cannot be verified automatically, which is why the page labels them as AI-written. Roadmaps generated before this feature keep their rule-based text until regenerated.

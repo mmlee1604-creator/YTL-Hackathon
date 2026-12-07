@@ -125,6 +125,24 @@ test('a stored snapshot overrides live skill scores', () => {
   assert.deepEqual(phases[0].tasks.map(task => task.id), ['skill-sql', 'skill-data-viz', 'skill-python']);
 });
 
+test('AI-ranked course order is used when selecting roadmap recommendations', () => {
+  const job = jobById('junior-data-analyst');
+  const alternativeSql = { ...courses.find(course => course.id === 'sql-foundations'), id: 'alternative-sql' };
+  const inputs = {
+    job,
+    scoreFor: scoreFor(personas.aina),
+    skillNameFor: skillName,
+    profile: profile(personas.aina),
+    courses: [...courses, alternativeSql]
+  };
+  const eligible = [
+    { ...courses.find(course => course.id === 'sql-foundations'), relevance: 1 },
+    { ...alternativeSql, relevance: 1 }
+  ];
+  const snapshot = deriveRoadmapInputs(inputs, { rankedCourseList: eligible.reverse() });
+  assert.equal(snapshot.courseIds[0], 'alternative-sql');
+});
+
 test('progress counts completed tasks and finds the next one', () => {
   const job = jobById('junior-data-analyst');
   const phases = buildRoadmap({

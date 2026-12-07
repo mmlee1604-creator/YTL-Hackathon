@@ -325,12 +325,13 @@ OpenAI-compatible `chat/completions` endpoint (`AI_BASE_URL`, default `https://a
 | **Resume parsing** | `backend/src/ai/ilmu-resume.js` | The PDF/DOCX text is read locally, then ILMU maps it into the structured resume JSON (profile, education, experience, skills). The file is discarded afterwards. ILMU has no OCR endpoint, so scanned image-only PDFs are rejected with a clear message |
 | **Narrative assessment** | `backend/src/ai/llm-adapter.js`, `POST /api/ai/assessment` | Detects skills and interests from free text, limited to the known skill and interest IDs |
 | **Career match explanations** | `llm-adapter.js`, `GET /api/careers/:id`, `POST /api/ai/explain-match` | Writes the plain-language "Why this career fits you" |
+| **Course recommendations** | `backend/src/ai/course-ranking.js`, Upskilling Hub and new roadmaps | Reranks up to 40 already-eligible catalogue courses against the selected role and skill gaps. Course IDs must come from the catalogue; invalid output or an unavailable ILMU service uses the existing deterministic ranking. DeepSeek is not used for recommendations |
 | **Roadmap wording** | `backend/src/ai/roadmap-plan.js` | Rewrites task text and adds a "why" line per task. Rule code keeps the structure, task IDs and courses |
 | **Course translation** | `backend/scripts/translate-courses.mjs` | Translates Malay TVET course text to English, cached in `backend/data/` |
 
 Every ILMU call has a timeout and falls back to the rule-based adapter on failure, so scoring and the
 roadmap structure never depend on the provider. [DeepSeek OCR](https://api-docs.deepseek.com/api/ocr/)
-is kept only as a fallback: it parses resumes when ILMU is not configured but `DEEPSEEK_API_KEY` is set.
+is kept only as a resume-parsing fallback when ILMU is not configured but `DEEPSEEK_API_KEY` is set.
 
 ### How the personalised roadmap is built
 

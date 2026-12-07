@@ -205,6 +205,59 @@ test('training is filtered and ranked by relevance', async t => {
   assert.equal(bySource.body.meta.providers.tvet.name, 'UP_TVET');
 });
 
+test('training AI ranking only receives courses that pass the selected filters', async t => {
+  let receivedCourses;
+  const courseRanker = async ({ courses }) => {
+    receivedCourses = courses;
+    return [...courses].reverse();
+  };
+  const ctx = await makeTestApp({}, { courseRanker });
+  t.after(() => ctx.close());
+  const token = await demoToken(ctx.base, 'aina', { target: 'junior-data-analyst' });
+
+  const response = await api(ctx.base, 'GET', '/api/training?view=suggested&mode=Online', { token });
+  assert.equal(response.status, 200);
+  assert.ok(receivedCourses.length > 0);
+  assert.ok(receivedCourses.every(course => course.mode === 'Online' && course.relevance > 0));
+  assert.deepEqual(response.body.data.map(course => course.id), receivedCourses.slice().reverse().map(course => course.id));
+});
+
+test('ILMU powers semantic course ranking and DeepSeek is not called', async t => {
+  let semanticCalls = 0;
+  let deepseekCalls = 0;
+  const ai = {
+    async completeJson({ user }) {
+      const request = JSON.parse(user);
+      if (!request.candidateCourses) return {};
+      semanticCalls += 1;
+      return { rankedCourseIds: request.candidateCourses.map(course => course.id).reverse() };
+    }
+  };
+  const ctx = await makeTestApp({
+    ai: { ...loadConfig({}).ai, provider: 'ilmu', apiKey: 'test-key' }
+  }, {
+    ai,
+    deepseek: {
+      async completeJson() {
+        deepseekCalls += 1;
+        throw new Error('DeepSeek must not rank courses');
+      }
+    }
+  });
+  t.after(() => ctx.close());
+  const token = await demoToken(ctx.base, 'aina', { target: 'junior-data-analyst' });
+
+  const response = await api(ctx.base, 'GET', '/api/training?view=suggested', { token });
+  assert.equal(response.status, 200);
+  assert.ok(semanticCalls > 0);
+
+  const callsBeforeRoadmap = semanticCalls;
+  const roadmap = await api(ctx.base, 'POST', '/api/me/roadmap', { token, body: { weeklyHours: 5 } });
+  assert.equal(roadmap.status, 201);
+  assert.ok(semanticCalls > callsBeforeRoadmap);
+  assert.equal(deepseekCalls, 0);
+});
+
 test('profile, skills and interests can be updated with validation', async t => {
   const ctx = await makeTestApp();
   t.after(() => ctx.close());

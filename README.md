@@ -12,7 +12,7 @@
 
 [![Frontend](https://img.shields.io/badge/frontend-Next.js%2016%20·%20React%2019-e65536?style=flat-square)](frontend/)
 [![Backend](https://img.shields.io/badge/backend-Node%2024%20·%20Express%205%20·%20Supabase%20Postgres-087a63?style=flat-square)](backend/)
-[![Tests](https://img.shields.io/badge/tests-95%20passing-e5f5ed?style=flat-square&labelColor=087a63&color=087a63&logo=node.js&logoColor=e5f5ed)](backend/test/)
+[![Tests](https://img.shields.io/badge/tests-101%20passing-e5f5ed?style=flat-square&labelColor=087a63&color=087a63&logo=node.js&logoColor=e5f5ed)](backend/test/)
 [![AI](https://img.shields.io/badge/AI-rule%20engine%20%2B%20ILMU%20%2B%20DeepSeek%20fallback-173c35?style=flat-square)](backend/src/ai/)
 
 > **Our mission:** to bridge the gap between education, skills development and employment in Malaysia,
@@ -51,24 +51,24 @@ school or a TVET programme with real skills and no way to see where those skills
 <table>
   <tr>
     <td width="33%" align="center">
-      <h3>9.6%</h3>
+      <h3>10.2%</h3>
       <b>Youth unemployment (ages 15–24)</b><br/>
-      against a national rate of just 3.0% in 2025.
+      Latest available DOSM youth series, June 2026; 292,200 young people unemployed.
     </td>
     <td width="33%" align="center">
-      <h3>35.6%</h3>
+      <h3>35.0%</h3>
       <b>Tertiary-educated workers in skill-related underemployment</b><br/>
-      working below the skill level their education qualifies them for.
+      Latest overall DOSM rate, Q3 2026; 64.1% among ages 15–24.
     </td>
     <td width="33%" align="center">
-      <h3>3 problems</h3>
-      <b>Mismatch · Navigation · Proof</b><br/>
-      The OECD attributes the gap to misaligned education and labour-market requirements.
+      <h3>2.9%</h3>
+      <b>National unemployment</b><br/>
+      Latest DOSM monthly rate, September 2026.
     </td>
   </tr>
 </table>
 
-<p align="center"><sub>Sources: <a href="https://www.dosm.gov.my/portal-main/release-content/labour-force-survey-2025">DOSM Labour Force Survey 2025</a> · <a href="https://www.dosm.gov.my/uploads/release-content/file_20260626114308.pdf">DOSM release</a> · <a href="https://www.oecd.org/en/publications/oecd-economic-surveys-malaysia-2026_9ab6b826-en/full-report/improving-skills-education-and-training_562c8471.html">OECD Economic Surveys: Malaysia 2026</a></sub></p>
+<p align="center"><sub>Sources: OpenDOSM datasets <a href="https://api.data.gov.my/opendosm?id=lfs_month"><code>lfs_month</code></a> (national unemployment, September 2026), <a href="https://api.data.gov.my/opendosm?id=lfs_month_youth"><code>lfs_month_youth</code></a> (latest available youth series, June 2026), and <a href="https://open.dosm.gov.my/data-catalogue/lfs_qtr_sru_age"><code>lfs_qtr_sru_age</code></a> (tertiary-educated skills-related underemployment, Q3 2026); accessed 8 December 2026 · <a href="https://www.oecd.org/en/publications/oecd-economic-surveys-malaysia-2026_9ab6b826-en/full-report/improving-skills-education-and-training_562c8471.html">OECD Economic Surveys: Malaysia 2026</a> on education/labour-market alignment</sub></p>
 
 **The gap is not between people and jobs. It is between what someone can already do and what the next
 step asks for — and nobody tells them what that step is.**
@@ -164,7 +164,7 @@ Every feature below exists in the running app, not just in the pitch.
   <thead><tr><th>#</th><th>Feature</th><th>Where it lives</th></tr></thead>
   <tbody>
     <tr><td>1</td><td><b>Resume upload</b> — drag-and-drop PDF or DOCX, validated client-side</td><td><code>#/upload</code></td></tr>
-    <tr><td>2</td><td><b>AI resume parser / profile builder</b> (ILMU) — education, experience, projects, certifications into an editable profile</td><td><code>POST /api/parse-resume</code> → <code>#/profile-review</code></td></tr>
+    <tr><td>2</td><td><b>Resume parser / profile builder</b> — ILMU when configured, or DeepSeek OCR as the live fallback; education, experience, projects and skills become an editable profile</td><td><code>POST /api/parse-resume</code> → <code>#/profile-review</code></td></tr>
     <tr><td>3</td><td><b>Career preference setup</b> — interests, location, budget, weekly hours, learning mode, MBTI</td><td><code>#/profile</code></td></tr>
     <tr><td>4</td><td><b>Skills extraction and scoring</b> — every competency graded 0–5 against its evidence</td><td><code>#/skills</code></td></tr>
     <tr><td>5</td><td><b>Interactive skills dashboard</b> — hand-built SVG radar chart plus category bar meters, no charting library</td><td><code>#/skills</code></td></tr>
@@ -175,7 +175,7 @@ Every feature below exists in the running app, not just in the pitch.
     <tr><td>10</td><td><b>Skills comparison chart</b> — current evidence vs target level, bar by bar</td><td><code>#/gap</code></td></tr>
     <tr><td>11</td><td><b>Gap prioritisation</b> — missing skills ranked by gap × requirement weight</td><td><code>#/gap</code> → *Where to start*</td></tr>
     <tr><td>12</td><td><b>TVET programme recommender</b> — pathways scored by how many of your gaps they close</td><td><code>#/upskilling</code></td></tr>
-    <tr><td>13</td><td><b>TVET course catalogue</b> — 476 programmes at 183 institutions from the national TVET portal (tvet.gov.my), loaded from Supabase</td><td>state and qualification filters</td></tr>
+    <tr><td>13</td><td><b>TVET course catalogue</b> — 2,694 programmes at 1,077 institutions, across 21,601 institution offerings, loaded from Supabase</td><td>state and qualification filters</td></tr>
     <tr><td>14</td><td><b>Training directory</b> — English and Malay names, duration, offering institutions by state, tuition-free flag and a link to each official listing</td><td><code>#/upskilling</code> (search plus 5 filters, 24 results per page)</td></tr>
     <tr><td>15</td><td><b>AI career roadmap</b> — four phases sized to your weekly hours, built around your largest skill gaps. Each gap is linked to a matching TVET course (budget, state, short course vs full qualification, unknown fee and mode stated as unknown). ILMU writes the task wording and a "why" line per task, validated against the rule-based plan, with an automatic rule-based fallback</td><td><code>#/roadmap</code></td></tr>
     <tr><td>16</td><td><b>Practical project recommender</b> — role-specific portfolio briefs generated for IT careers</td><td>roadmap phase 3</td></tr>
@@ -227,7 +227,7 @@ YTL-Hackathon/
 │   ├── src/import/        cleaning and skill keywords for the course import
 │   ├── scripts/           import, translate and skill-mapping tools for the catalogue
 │   ├── supabase/          catalogue schema, application schema and generated seed SQL
-│   └── test/              95 tests, including prototype-parity assertions
+│   └── test/              101 tests, including prototype-parity assertions
 ├── slide deck/        the pitch deck (jom-kerja-lah.html)
 └── docs/screenshots/  the nine captures in section 2
 ```
@@ -297,9 +297,10 @@ npm install
 
 Set `DATABASE_URL` to the Supabase PostgreSQL connection string, plus `SUPABASE_URL` and
 `SUPABASE_SERVICE_ROLE_KEY` for the TVET catalogue, in `backend/.env`. Keep these backend credentials
-private. Initialize the database and start the API:
+private. Generate the current app-reference seed, initialize the database and start the API:
 
 ```bash
+npm run supabase:seed:generate
 npm run db:migrate
 npm run db:seed
 npm run dev               # http://localhost:8787
@@ -307,12 +308,12 @@ npm run dev               # http://localhost:8787
 
 ```bash
 curl http://localhost:8787/api/health
-# {"data":{"status":"ok","db":"ok","catalogue":{"source":"supabase","courses":476,"loadedAt":"..."}}}
+# {"data":{"status":"ok","db":"ok","catalogue":{"source":"supabase","courses":2694,"loadedAt":"...","freshness":"unknown","quality":{"institutions":1077,"offerings":21601,"coursesWithoutSkillLinks":1531,"coursesWithoutEnglishText":2218}}}}
 ```
 
-Real resume parsing switches on automatically once `AI_API_KEY` (ILMU) is set in `.env`. Without a
-key, `POST /api/parse-resume` returns realistic sample data honestly flagged `"is_simulated": true`, so
-the flow is still demoable.
+Live resume parsing is available when `AI_API_KEY` (ILMU) or `DEEPSEEK_API_KEY` is set in `.env`.
+Without either key, `POST /api/parse-resume` returns realistic sample data honestly flagged
+`"is_simulated": true`, so the demo flow is still available; use `?mode=live` to require real extraction.
 
 ### How ILMU is used
 
@@ -329,9 +330,11 @@ OpenAI-compatible `chat/completions` endpoint (`AI_BASE_URL`, default `https://a
 | **Roadmap wording** | `backend/src/ai/roadmap-plan.js` | Rewrites task text and adds a "why" line per task. Rule code keeps the structure, task IDs and courses |
 | **Course translation** | `backend/scripts/translate-courses.mjs` | Translates Malay TVET course text to English, cached in `backend/data/` |
 
-Every ILMU call has a timeout and falls back to the rule-based adapter on failure, so scoring and the
-roadmap structure never depend on the provider. [DeepSeek OCR](https://api-docs.deepseek.com/api/ocr/)
-is kept only as a resume-parsing fallback when ILMU is not configured but `DEEPSEEK_API_KEY` is set.
+AI-supported ranking, assessment and roadmap wording have timeouts and deterministic fallbacks; scoring
+and roadmap structure never depend on a provider. Live resume extraction is different: if the configured
+ILMU or DeepSeek provider fails, the API returns an error rather than silently substituting a sample.
+[DeepSeek OCR](https://api-docs.deepseek.com/api/ocr/) handles PDF/DOCX extraction when ILMU is not
+configured and `DEEPSEEK_API_KEY` is set.
 
 ### How the personalised roadmap is built
 
@@ -352,16 +355,16 @@ is kept only as a resume-parsing fallback when ILMU is not configured but `DEEPS
    dropped, course task titles are never overwritten, and no course or task can be added. The validated plan
    is stored in `roadmaps.ai_plan_json` so the wording stays stable.
 5. **Fallback.** With no key, a timeout, an error or an unusable reply, the rule-based roadmap is returned.
-   The page shows an **AI-written wording** chip when the AI text was used and **Simulated roadmap** when
-   it was not.
+   The page shows an **AI-written wording** chip when AI text was used and otherwise displays the deterministic rule-generated roadmap.
 
-Set these values in `backend/.env` and restart the backend. The `AI_*` settings configure ILMU; the
-`DEEPSEEK_*` settings are the fallback.
+Set these values in `backend/.env` and restart the backend. The `AI_*` settings configure the
+OpenAI-compatible ILMU LLM; `DEEPSEEK_*` configures DeepSeek resume OCR and structured extraction, and
+can also supply roadmap wording when the ILMU LLM is disabled.
 
 | Variable | Default / purpose |
 |---|---|
-| `AI_PROVIDER` | `ilmu` (default LLM provider), `openai` for another OpenAI-compatible endpoint, or `rule` for offline rules only |
-| `AI_API_KEY` | Your backend-only ILMU key; empty means simulated auto mode |
+| `AI_PROVIDER` | `rule` by default; set `ilmu` (or `openai` for another OpenAI-compatible endpoint) to enable LLM-backed features |
+| `AI_API_KEY` | Backend-only ILMU key; empty means the LLM adapter and live ILMU resume parsing are disabled |
 | `AI_BASE_URL` | `https://api.ilmu.ai/v1` |
 | `AI_MODEL` | `ilmu-glm-5.3` |
 | `AI_TIMEOUT_MS` | `20000` per ILMU request, also the roadmap wording timeout |
@@ -397,12 +400,20 @@ catalogue from Supabase at startup, keeps it in memory and refreshes every 10 mi
 For a new Supabase project, run [`backend/supabase/schema.sql`](backend/supabase/schema.sql),
 [`backend/supabase/app-schema.sql`](backend/supabase/app-schema.sql), then
 [`backend/supabase/seed.sql`](backend/supabase/seed.sql) in the SQL Editor. The first file creates the
-TVET catalogue tables; the latter two create and seed the application tables. `npm run db:migrate` and
-`npm run db:seed` apply the same SQL using `DATABASE_URL`. Existing course-catalogue tables/data are
-preserved when reapplying the idempotent schema. For an existing app database, reapply
-`app-schema.sql` to add new profile and roadmap columns (for example `roadmaps.ai_plan_json`, an idempotent
-`ADD COLUMN IF NOT EXISTS`), then `seed.sql` to refresh demo templates. Existing
-browser-stored MBTI/Holland choices sync to Supabase when that persona is next loaded.
+TVET catalogue tables; the latter two create and seed the application tables. To build a seed that matches
+the current reference data (including locations and Skills Atlas clusters/metrics), run
+`npm run supabase:seed:generate` from `backend/` before applying `seed.sql`, or use `npm run db:migrate`
+and `npm run db:seed` with `DATABASE_URL`. Existing course-catalogue tables/data are preserved when
+reapplying the idempotent schema. For an existing app database, reapply `app-schema.sql` to add new profile
+and roadmap columns (for example `roadmaps.ai_plan_json`, an idempotent `ADD COLUMN IF NOT EXISTS`), then
+generate and apply the seed again to refresh reference data and demo templates. Existing browser-stored
+MBTI/Holland choices sync to Supabase when that persona is next loaded.
+
+**Live deployment check (8 December 2026):** the public API reports a healthy database and a Supabase
+catalogue of 2,694 programmes, but `/api/locations` and `/api/atlas` currently return zero seeded rows.
+Re-run the seed-generation and `db:seed` steps above to restore the location and Atlas reference data.
+The reference `/api/skills`, `/api/interests` and `/api/demo/personas` endpoints currently report 18, 7 and
+2 rows respectively.
 
 The seed file is generated from the built-in demo/reference data:
 
@@ -414,9 +425,9 @@ npm run supabase:seed:generate
 ### Deploy as one Render web service
 
 1. In Supabase, get the PostgreSQL connection string (use the transaction pooler where appropriate)
-   and set it as `DATABASE_URL` in `backend/.env`, then run `npm run db:migrate` and `npm run db:seed`.
-   For an existing Supabase app database, reapply `backend/supabase/app-schema.sql` to allow
-   registered users; the SQL is safe to reapply.
+   and set it as `DATABASE_URL` in `backend/.env`, then run `npm run supabase:seed:generate`,
+   `npm run db:migrate` and `npm run db:seed`. For an existing Supabase app database, reapply
+   `backend/supabase/app-schema.sql` to allow registered users; the SQL is safe to reapply.
 2. Create one Render Web Service from the repository root. Build with
    `cd backend && npm ci && cd ../frontend && npm ci && npm run build`; start with
    `cd backend && npm start`. Set `STATIC_DIR=../frontend/out` and `NEXT_PUBLIC_API_BASE=/api`.
@@ -438,7 +449,7 @@ in.
 To load the catalogue into a new Supabase project:
 
 1. Run [`backend/supabase/schema.sql`](backend/supabase/schema.sql) in the Supabase SQL editor. It creates the tables, row-level security and grants.
-2. Put the TVET export at `backend/data/tvet_courses_first_1000.xlsx` (the `data/` folder is gitignored).
+2. The checked-in export is `tvet_courses.xlsx` at the repository root. From `backend/`, the importer reads it by default (`TVET_XLSX=../tvet_courses.xlsx`); set `TVET_XLSX` to another export if needed.
 3. From `backend`, run the steps in order:
 
 ```bash
@@ -508,9 +519,11 @@ Responses use one envelope: `{ "data": ... , "meta": ... }` or `{ "error": { "co
 | `PATCH` | `/me/skills/:skillId` | ✔ | update one score |
 | `PUT` | `/me/interests` | ✔ | replace the interest set |
 | `GET` | `/skills` · `/interests` | – | catalogues and the evidence legend |
-| `GET` | `/atlas` | – | seeded skills atlas: clusters and state supply/demand metrics |
+| `GET` | `/locations` | – | seeded profile and training locations |
+| `GET` | `/atlas` | – | seeded skills atlas: 10 clusters and state supply/demand metrics |
 | `GET` | `/atlas/demand` | – | live labour-market demand from OpenDOSM, derived per-state (6-hour cache) |
-| `GET` | `/courses` | – | the whole TVET course catalogue (476 programmes with their offering institutions) |
+| `GET` | `/courses` | – | all 2,694 TVET programmes and their 21,601 institution offerings (live Supabase snapshot, 8 Dec 2026) |
+| `GET` | `/providers` | – | catalogue provider directory |
 | `GET` | `/courses/:id` | – | one programme with English and Malay text, career prospects and full institution details |
 | `GET` | `/careers?query=&category=&sort=` | ✔ | ranked careers with fit |
 | `GET` | `/careers/:id` | ✔ | detail, requirements, per-skill gaps, explanation |
@@ -632,26 +645,26 @@ signal — no schema change required.
 
 ## 10. Data Catalogue
 
-Everything the recommendations are grounded in, counted from the seed:
+Built-in reference counts plus a live Supabase catalogue snapshot and production endpoint checks (8 December 2026):
 
 | Entity | Count | Notes |
 |---|---:|---|
 | Skills | **18** | Digital, Technical, Analytical, Communication, Teamwork |
 | Interest clusters | **7** | drives the 15% interest component |
 | Career paths | **8** | each with weighted requirements, responsibilities, progression, project briefs |
-| Training institutions | **183** | public and private TVET institutions from the national portal (Supabase) |
-| TVET programmes | **476** | merged from 1,000 portal listings (a sample of about 21,600), with 1,000 institution offerings; English text is machine-translated |
-| Course-skill links | **345** | keyword mapping to the 18 skills; 236 programmes match none |
+| Training institutions | **1,077** | distinct institutions in the live Supabase catalogue (8 Dec 2026) |
+| TVET programmes | **2,694** | grouped records across **21,601 institution offerings**; current live catalogue snapshot, not a verified count of every active TVET listing |
+| Course-skill links | **1,163 programmes linked** | 1,531 catalogued programmes currently have no skill link; links are keyword-derived and imperfect |
+| English course titles | **476 available** | the live catalogue still has 2,218 programmes without English titles and 2,215 with Malay descriptions but no English translation |
+| Known tuition flags | **194 free / 21,407 unknown** | unknown means the portal did not state whether tuition is free; it is not a price quote |
 | MBTI types | **16** | with generated persona art |
 | Holland (RIASEC) types | **6** | with an illustrative three-letter code on each of the 8 careers (browser demo) |
 | Demo personas | **2** | Aina (IT diploma) and Amir (SPM + workshop) |
 | Employer candidates | **12** | 10 shared, 2 exclusive |
-| Atlas states / districts | **14 / 158** | official DOSM boundaries |
-| Atlas skill clusters | **10** | semiconductor, software, media, logistics, automotive, energy, hospitality, healthcare, construction, agrotech |
+| Atlas states / districts | **14 / 158** | official/open boundary geometry used by the frontend |
+| Atlas skill clusters | **10 in the frontend fallback** | semiconductor, software, media, logistics, automotive, energy, hospitality, healthcare, construction, agrotech. The live `/api/atlas` reference tables currently return no rows; regenerate and apply `seed.sql` as described above. |
 
-Skills, interests, careers and personas are curated and read-only, seeded from `backend/src/db/seed-data.js` in one transaction with
-`INSERT OR IGNORE` — reruns are safe, and seeding **fails loudly** if any job's requirement weights do
-not sum to 1.0 or a skill reference is missing.
+Skills, interests, careers, locations, Atlas clusters/metrics and demo personas are curated reference data defined in `backend/src/db/seed-data.js` and generated into `backend/supabase/seed.sql`. Apply the generated SQL or run `npm run db:seed` from `backend/`; reruns are safe, and seed validation **fails loudly** if any job's requirement weights do not sum to 1.0 or a skill reference is missing. Counts above describe the current public API/catalogue and the frontend fallback, not necessarily a newly seeded database.
 
 <details>
 <summary><b>The eight career paths</b></summary>
@@ -676,8 +689,9 @@ Judged on stage, this runs in about three minutes. Start the backend first (`cd 
 **To prove personalisation**, change Aina's SQL evidence from 1 to 3 in **My Profile** and save. Watch her
 compatibility, her gap ordering and her regenerated roadmap all move — evidence in, plan out.
 
-Resume selection accepts a sample PDF or DOCX up to 5 MB; the browser keeps only the filename and size in
-memory, so nothing personal is uploaded during the demo.
+Resume selection accepts a PDF or DOCX up to 5 MB in the frontend (the API limit defaults to 10 MB).
+The demo-profile path keeps only the filename and size in memory and never uploads the selected file; a
+live guest/account parse sends the file to the configured backend AI provider, then discards the original.
 
 ---
 
@@ -687,7 +701,7 @@ memory, so nothing personal is uploaded during the demo.
 cd backend && npm test
 ```
 
-**95 tests, 0 failures.** They run against in-memory SQLite and a built-in 10-course fixture (never a live Supabase project) and cover behavior that could otherwise drift
+**101 tests, 0 failures** (last verified 8 December 2026). They run against in-memory SQLite and a built-in 10-course fixture (never a live Supabase project) and cover behavior that could otherwise drift
 silently:
 
 | Suite | Guards |
@@ -724,7 +738,7 @@ whitelist, SHA-256-hashed bearer tokens, Zod validation with unknown keys stripp
 | Styling | own design system + Tailwind CDN | the CSS carries the identity; utilities for speed |
 | Backend | Node 24 · Express 5 · Zod | same language as the frontend |
 | Database | Supabase Postgres for application state and the course catalogue | durable shared data; backend-only database credentials |
-| AI | rule engine → **ILMU** `ilmu-glm-5.3` (resume parsing, explanations, roadmap wording, course translation) → DeepSeek OCR fallback | offline-first, live when a key exists |
+| AI | deterministic rule engine by default; optional **ILMU** `ilmu-glm-5.3` for configured LLM features and resume parsing; **DeepSeek OCR** for live resume parsing when ILMU is not configured | offline-capable; LLM features require provider configuration |
 | Tests | `node:test` | no runner to install |
 
 Brand palette, for reference: paper `#f5f3ec`, ink `#173c35`, teal `#087a63`, accent `#e65536`, route orange `#f97316`.
@@ -735,17 +749,16 @@ Brand palette, for reference: paper `#f5f3ec`, ink `#173c35`, teal `#087a63`, ac
 
 The pitch is stronger when the numbers are trustworthy, so the boundaries are stated in the product itself.
 
-- **The course catalogue is a sample of real listings.** It holds the first 1,000 of about 21,600 programmes on the TVET portal, so coverage is partial. Intake dates, fees, eligibility and recognition must be confirmed with each institution. The export has no prices, so `fee` is `0` only where tuition is explicitly free and otherwise unknown. English text is machine-translated from Malay and has not been proofread.
-- **The catalogue skews technical.** Almost no programme teaches Excel, Python, JavaScript or reporting, so data and business careers get weak course recommendations, while automotive, electrical and mechanical roles get many. About half of the programmes match none of the 18 skills (for example bricklaying or fashion) and appear only in search. Skill links come from keyword matching, so a few are wrong.
+- **The live catalogue is a grouped snapshot, not a guarantee of complete or current intake coverage.** The repository export contains 21,601 institution-offering rows (scraped 26 Nov–7 Dec 2026), grouped into 2,694 programme records across 1,077 institutions. The live Supabase import has no scrape timestamps, so its API freshness is `unknown`. Intake dates, fees, eligibility and recognition must be confirmed with each institution. Only 194 offerings are explicitly marked tuition-free; 21,407 have unknown fee status. English titles are currently available for 476 courses; 2,215 course records have Malay descriptions but no English translation.
+- **The catalogue skews technical and has incomplete links to the skill model.** Only 1,163 of 2,694 programmes currently have keyword-derived links to the 18 skills; 1,531 have none and appear only in search. The linked/translated set is uneven, so data, business and communication gaps can receive weak course recommendations. Keyword matching can also attach unrelated programmes.
 - **Programmes are long.** Most last 1.5 to 3 years, not the weeks the original roadmap assumed, and the export has no delivery mode, so every programme is treated as on-campus. The roadmap now labels each course as a short course or a full qualification and prefers shorter options, but its four phases still last only a few weeks, so a diploma task covers choosing and applying, not completing it.
 - **AI roadmap wording is not fact-checked.** The prompt limits ILMU to the supplied facts and the reply is validated for structure, task IDs and length, but the free-text "why" lines cannot be verified automatically, which is why the page labels them as AI-written. Roadmaps generated before this feature keep their rule-based text until regenerated.
-- **Some skill links are wrong.** Keyword matching can attach a course because of a shared word, for example a soft skill such as Communication matching an engineering diploma with "Komunikasi" in its name. Soft skills (teamwork, troubleshooting) rarely match a course at all, and the roadmap then says that no matching TVET course exists yet.
 - **Compatibility weights (85/15) and requirement levels are illustrative**, chosen to be defensible rather than derived from a validated labour-market model.
-- **Holland Code is self-reported.** Picks are saved with the Supabase profile, but role codes remain illustrative approximations rather than an official O*NET lookup, and the 70/15/15 weighting is a design choice. The external O*NET test is English only and its result is entered by hand.
-- **Skills Atlas mixes real and synthetic data.** State and district geometry comes from official DOSM/open data; supply, demand, gap, employer and institution figures are synthetic and labelled "Demo data".
-- **No job-board ingestion yet** — careers and their requirements are curated seed data. Only the TVET programmes come from a real export.
-- **The candidate app depends on the API for profiles and saved progress, but not for everything.** Career matching still runs in the browser; MBTI and Holland selections are persisted to the profile in Supabase. Demo resume upload is simulated; guests and registered accounts use live parsing. The employer site is still mock data. If the API is down the Upskilling Hub shows an error.
-- Supabase Auth manages account email/password credentials. The app database stores the account ID and candidate profile, not a copy of the password or original resume.
+- **Holland Code is self-reported.** Picks are saved with the Supabase profile, but role codes remain illustrative approximations rather than an official O*NET lookup, and the 70/15/15 weighting is a design choice. The external O*NET test is English only and its result is entered by hand; Holland ranking remains browser-only.
+- **Skills Atlas mixes live, synthetic and fallback data.** State/district geometry comes from public DOSM/open data and state-level demand is calibrated with OpenDOSM labour-force statistics. Skill-specific supply, detailed district patterns, employer and institution figures remain illustrative. The 8 Dec 2026 production API currently has empty `/api/atlas` and `/api/locations` tables; the frontend falls back to its built-in 10-cluster data and uses live OpenDOSM demand when available.
+- **No job-board ingestion yet** — careers and their requirements are curated seed data. The TVET catalogue comes from a real portal export, while OpenDOSM contributes macro-level labour statistics rather than occupation-level vacancies.
+- **The candidate app depends on the API for profiles, saved pathways and roadmap progress, but not for every calculation.** Career ranking, the evidence radar, MBTI display and Holland Code fit still run in the browser; Holland selections are persisted with the profile. The employer site uses illustrative local candidate data and browser-only contact requests, not live applicants or outbound messages. Demo-profile resume upload is simulated and never sends the file; guest/account live parsing requires a configured provider. If the API is down the Upskilling Hub shows an error.
+- Supabase Auth manages account email/password credentials. The application database stores the account ID and candidate profile, not passwords or the original resume; registered accounts cannot currently be deleted through the app API.
 
 ### Data sources the product is built to use
 
@@ -754,8 +767,8 @@ The pitch is stronger when the numbers are trustworthy, so the boundaries are st
 | **TalentCorp MyCOL** | occupations experiencing talent shortages |
 | **MySPIKE / NOSS** | nationally defined occupational competencies |
 | **UP_TVET** | recognised training courses and application pathways |
-| **MYFutureJobs** | live job opportunities |
-| **OpenDOSM** (live) | Skills Atlas state-level demand, recalibrated from the quarterly Labour Force Survey by state (`lfs_qtr_state`), youth unemployment (`lfs_month_youth`) and skills-related underemployment (`lfs_qtr_sru_age`) via `GET /api/atlas/demand` |
+| **MYFutureJobs** | future source for live job opportunities; no MYFutureJobs vacancy feed is currently connected |
+| **OpenDOSM** (live) | Skills Atlas state demand calibrated from quarterly state labour-force data (`lfs_qtr_state`, latest July 2026) and national youth unemployment (`lfs_month_youth`, latest June 2026). Skills-related underemployment (`lfs_qtr_sru_age`, latest Q3 2026) is fetched for context, but is not an input to the current demand-index formula. `GET /api/atlas/demand` caches for 6 hours; it is not occupation-level vacancy data. |
 
 ---
 
@@ -763,12 +776,11 @@ The pitch is stronger when the numbers are trustworthy, so the boundaries are st
 
 | Priority | Work |
 |---|---|
-| **Now** | Import the remaining ~20,000 TVET listings, add IT and business short courses so data and marketing careers get recommendations, and compress the course list (about 570 KB today) |
-| **Next** | Move career matching, Holland Code and MBTI to the API so a profile is the same on every device |
-| **Next** | Semantic skill matching with Sentence Transformers, replacing keyword overlap as the primary signal |
-| **Next** | Ingest MySPIKE/NOSS competencies and MYFutureJobs postings so requirements and demand are live rather than curated |
-| **Later** | Real authentication, cohort dashboards for TVET institutions, RPL (recognition of prior learning) pathways |
-| **Later** | Bahasa Malaysia support — the current NLP is English-only |
+| **Now** | Translate more of the imported Malay course titles/descriptions and map more programmes to the 18 skills; improve missing location and Skills Atlas reference rows in the live Supabase database |
+| **Next** | Make career matching server-authoritative, and add a live MYFutureJobs vacancy feed and MySPIKE/NOSS competency data |
+| **Next** | Replace keyword-only course-skill mapping with semantic skill matching and reviewable mappings |
+| **Later** | Complete account lifecycle (including registered-account deletion), cohort dashboards for TVET institutions, and RPL (recognition of prior learning) pathways |
+| **Later** | Full Bahasa Malaysia interface and Malay-language resume/narrative assessment; course listings retain their original Malay text |
 
 ---
 
@@ -776,7 +788,7 @@ The pitch is stronger when the numbers are trustworthy, so the boundaries are st
 
 **Built for** the *Reimagine Malaysia* hackathon theme.
 
-- Problem data: [DOSM Labour Force Survey 2025](https://www.dosm.gov.my/portal-main/release-content/labour-force-survey-2025) · [DOSM skills underemployment release](https://www.dosm.gov.my/uploads/release-content/file_20260626114308.pdf) · [OECD Economic Surveys: Malaysia 2026 — Improving skills, education and training](https://www.oecd.org/en/publications/oecd-economic-surveys-malaysia-2026_9ab6b826-en/full-report/improving-skills-education-and-training_562c8471.html)
+- Problem data: [OpenDOSM national labour force](https://api.data.gov.my/opendosm?id=lfs_month) · [OpenDOSM youth unemployment](https://api.data.gov.my/opendosm?id=lfs_month_youth) · [OpenDOSM skills-related underemployment](https://api.data.gov.my/opendosm?id=lfs_qtr_sru_age) · [OECD Economic Surveys: Malaysia 2026 — Improving skills, education and training](https://www.oecd.org/en/publications/oecd-economic-surveys-malaysia-2026_9ab6b826-en/full-report/improving-skills-education-and-training_562c8471.html)
 - Malaysian platforms referenced: [TalentCorp](https://www.talentcorp.com.my/) · [MYFutureJobs / PERKESO](https://www.myfuturejobs.gov.my/) · [HRD Corp](https://www.hrdcorp.gov.my/) · [UP_TVET](https://uptvet.moe.gov.my/)
 - Matching approach: [Sentence Transformers](https://www.sbert.net/)
 - Repository: [frontend](frontend/README.md) · [backend design and data model](backend/MODELS_PLAN.md) · [pitch deck](<slide deck/jom-kerja-lah.html>) · [Skills Atlas prototype](frontend/public/js/skills-atlas.js)

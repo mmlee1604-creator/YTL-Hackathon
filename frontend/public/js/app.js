@@ -1316,7 +1316,18 @@ function personaPicker() {
     aina: { label: 'Data & technology', mark: 'chart', skills: ['excel', 'web'] },
     amir: { label: 'Automotive & trades', mark: 'wrench', skills: ['tools', 'auto'] }
   };
-  openModal('Choose a <em>demo profile</em>', `<p class="modal-description">Pick a fictional profile to explore a career path and build a learning roadmap.</p>
+  const guestCard = authUser ? '' : `<button type="button" class="persona-card persona-guest" data-action="start-guest">
+    <span class="persona-path"><span class="persona-icon">${icon('upload', 21)}</span><span>Use your own resume</span></span>
+    <span class="persona-details">
+      <span class="persona-identity"><span class="persona-photo persona-guest-avatar">${icon('user', 26)}</span><span class="persona-identity-text"><strong class="persona-name">Upload Resume as Guest</strong><span class="persona-headline">Analyse your real resume without creating an account.</span></span></span>
+      <span class="chips">${chip('PDF or DOCX · up to 5 MB')}${chip('File discarded after parsing')}</span>
+    </span>
+    <span class="persona-footer">
+      <span class="persona-location">${icon('pin', 15)}No sign-up needed</span>
+      <span class="persona-arrow" aria-hidden="true">${icon('arrow', 18)}</span>
+    </span>
+  </button>`;
+  openModal('Choose a <em>demo profile</em>', `<p class="modal-description">Pick a fictional profile to explore a career path and build a learning roadmap, or upload your own resume as a guest.</p>
     <div class="persona-grid">${demoPersonaKeys.map(id => [id, personas[id]]).map(([id, persona]) => {
       const path = paths[id];
       return `<button type="button" class="persona-card persona-${id}" data-action="choose-persona" data-value="${id}">
@@ -1330,7 +1341,7 @@ function personaPicker() {
           <span class="persona-arrow" aria-hidden="true">${icon('arrow', 18)}</span>
         </span>
       </button>`;
-    }).join('')}</div>`);
+    }).join('')}${guestCard}</div>`);
 }
 
 async function reviewPersona(id, from, keepFile = false) {
@@ -1639,17 +1650,26 @@ async function resetDemo(all) {
 const actions = {
   go,
   async 'start-guest'() {
+    const previous = state.persona;
     try {
       state.persona = 'guest';
       await hydratePersona('guest');
       persist();
+      if (previous !== 'guest') {
+        state.skillCategory = 'All';
+        state.radarSkill = null;
+        state.careerSearch = '';
+        state.careerCategory = 'All';
+        state.careerSort = 'match';
+        resetTraining();
+      }
       state.file = null;
       state.uploadFile = null;
       state.fileError = '';
       state.reviewPending = false;
       go('upload');
     } catch (error) {
-      state.persona = demoPersonaKeys.includes(saved.persona) ? saved.persona : 'aina';
+      state.persona = previous;
       notify('Could not start a guest session: ' + error.message);
     }
   },

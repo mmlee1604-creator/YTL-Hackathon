@@ -460,12 +460,12 @@ dialog::backdrop { background: rgba(23, 60, 53, .45); }
 .modal-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; margin-top: 17px; }
 .mini-requirements { display: grid; gap: 5px; }
 .mini-requirements > div { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
-dialog:has(> .persona-grid) { width: min(100% - 32px, 720px); padding: clamp(18px, 4vw, 34px); }
-dialog:has(> .persona-grid) .modal-heading { align-items: flex-start; margin-bottom: 7px; }
+dialog:has(> .persona-grid) { width: min(100% - 48px, 980px); padding: clamp(22px, 4vw, 40px); }
+dialog:has(> .persona-grid) .modal-heading { align-items: flex-start; margin-bottom: 9px; }
 dialog:has(> .persona-grid) .modal-heading > h2 { padding-top: 3px; font-size: clamp(1.35rem, 1.9vw, 1.6rem); font-weight: 800; }
 dialog:has(> .persona-grid) .modal-heading em { color: var(--orange-ink); font-weight: inherit; }
-dialog:has(> .persona-grid) .modal-description { max-width: 48ch; }
-.persona-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+dialog:has(> .persona-grid) .modal-description { max-width: 60ch; }
+.persona-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-top: 24px; }
 .persona-card {
   --path-ink: var(--teal);
   --path-surface: #e5f5ed;
@@ -482,13 +482,16 @@ dialog:has(> .persona-grid) .modal-description { max-width: 48ch; }
   transition: border-color var(--ease), box-shadow var(--ease), transform var(--ease);
 }
 .persona-amir { --path-ink: #b4530b; --path-surface: #fbe9d9; --path-line: #f0d3b7; }
+.persona-guest { --path-ink: var(--orange-ink); --path-surface: #fdeae4; --path-line: #f6cdc0; }
+.persona-guest .persona-identity { align-items: flex-start; }
+.persona-guest-avatar { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border: 1px solid var(--path-line); border-radius: 50%; background: var(--path-surface); color: var(--path-ink); }
 .persona-card:hover, .persona-card:focus-visible { border-color: var(--path-line); box-shadow: var(--shadow); }
 .persona-card:hover { transform: translateY(-2px); }
 .persona-path {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 15px;
+  padding: 13px 18px;
   border-radius: var(--radius) var(--radius) 0 0;
   border-bottom: 1px solid var(--path-line);
   background: var(--path-surface);
@@ -498,14 +501,14 @@ dialog:has(> .persona-grid) .modal-description { max-width: 48ch; }
   text-transform: uppercase;
 }
 .persona-icon { display: grid; place-items: center; width: 37px; height: 37px; flex: none; border: 1px solid var(--path-line); border-radius: 10px; background: var(--white); }
-.persona-details { display: grid; align-content: start; gap: 5px; padding: 16px 15px 14px; }
+.persona-details { display: grid; align-content: start; gap: 5px; padding: 18px 18px 15px; }
 .persona-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .persona-identity .persona-photo { width: 48px; height: 48px; }
 .persona-identity-text { display: grid; gap: 2px; min-width: 0; }
 .persona-name { font: 800 clamp(1.1rem, 1.9vw, 1.32rem)/1.25 var(--display); letter-spacing: -.02em; }
 .persona-headline { color: var(--muted); font-size: 14px; line-height: 1.4; }
 .persona-details .chips { margin-top: 7px; }
-.persona-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-inline: 15px; padding-block: 9px; border-top: 1px solid var(--line); }
+.persona-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-inline: 18px; padding-block: 10px; border-top: 1px solid var(--line); }
 .persona-location { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 13px; }
 .persona-location svg { color: var(--path-ink); }
 .persona-arrow { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 50%; background: var(--path-surface); color: var(--path-ink); transition: background var(--ease), color var(--ease); }

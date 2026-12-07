@@ -6,6 +6,8 @@ Next.js app holding both client-facing sites of the prototype:
 | --- | --- | --- |
 | `/` | Redirects to `/candidate` | `app/page.js` |
 | `/candidate` | Job-seeker app: profile, careers, training, roadmap, Skills Atlas | `app/candidate/page.js` |
+| `/login` | Candidate sign-in (Supabase email/password) | `app/login/page.js` |
+| `/signup` | Candidate account creation | `app/signup/page.js` |
 | `/employer` | Employer talent search | `app/employer/page.js` |
 | `/employer/candidates/[id]` | Candidate profile for the employer | `app/employer/candidates/[id]/page.js` |
 

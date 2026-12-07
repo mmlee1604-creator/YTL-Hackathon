@@ -12,7 +12,7 @@
 
 [![Frontend](https://img.shields.io/badge/frontend-Next.js%2016%20·%20React%2019-e65536?style=flat-square)](frontend/)
 [![Backend](https://img.shields.io/badge/backend-Node%2024%20·%20Express%205%20·%20Supabase%20Postgres-087a63?style=flat-square)](backend/)
-[![Tests](https://img.shields.io/badge/tests-95%20passing-e5f5ed?style=flat-square&labelColor=087a63&color=087a63&logo=node.js&logoColor=e5f5ed)](backend/test/)
+[![Tests](https://img.shields.io/badge/tests-101%20passing-e5f5ed?style=flat-square&labelColor=087a63&color=087a63&logo=node.js&logoColor=e5f5ed)](backend/test/)
 [![AI](https://img.shields.io/badge/AI-rule%20engine%20%2B%20ILMU%20%2B%20DeepSeek%20fallback-173c35?style=flat-square)](backend/src/ai/)
 
 > **Our mission:** to bridge the gap between education, skills development and employment in Malaysia,
@@ -112,7 +112,7 @@ in the [walkthrough](#11-demo-walkthrough).
     <td align="center"><b>6 · Skill Gap</b><br/><sub>Current evidence against each target level, bar by bar: 2 strong skills, 1 partial match and 2 priority gaps, led by JavaScript (1 of 4) and Troubleshooting (1 of 3).</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/7-upskilling-hub.png" alt="Upskilling Hub: TVET programmes suggested for the user's skill gaps" /></td>
+    <td width="50%"><img src="docs/screenshots/07-upskilling-hub.png" alt="Upskilling Hub: TVET programmes suggested for the user's skill gaps" /></td>
     <td width="50%"><img src="docs/screenshots/08-roadmap.png" alt="My Roadmap: learning schedule, phased tasks and progress" /></td>
   </tr>
   <tr>
@@ -132,6 +132,7 @@ in the [walkthrough](#11-demo-walkthrough).
 > [!TIP]
 > One screen still needs a capture: the **employer talent search** (`/employer`). Add it as
 > `11-employer.png` and extend the table.
+
 ---
 
 ## 3. How It Works
@@ -170,7 +171,7 @@ Every feature below exists in the running app, not just in the pitch.
     <tr><td>3</td><td><b>Career preference setup</b> — interests, location, budget, weekly hours, learning mode, MBTI</td><td><code>#/profile</code></td></tr>
     <tr><td>4</td><td><b>Skills extraction and scoring</b> — every competency graded 0–5 against its evidence</td><td><code>#/skills</code></td></tr>
     <tr><td>5</td><td><b>Interactive skills dashboard</b> — hand-built SVG radar chart plus category bar meters, no charting library</td><td><code>#/skills</code></td></tr>
-    <tr><td>6</td><td><b>Career recommendation engine</b> — all eight paths ranked, top three badged</td><td><code>#/careers</code></td></tr>
+    <tr><td>6</td><td><b>Career recommendation engine</b> — all 1,008 paths ranked by the API, top three badged</td><td><code>#/careers</code></td></tr>
     <tr><td>7</td><td><b>Career compatibility score</b> — a fit ring split into its skill and interest components</td><td><code>#/careers</code>, career detail dialog</td></tr>
     <tr><td>8</td><td><b>Career explorer</b> — description, responsibilities, qualifications, requirements, progression ladder</td><td>career detail dialog</td></tr>
     <tr><td>9</td><td><b>Skills gap analysis</b> — strong / partial / priority-gap counters per role</td><td><code>#/gap</code></td></tr>
@@ -183,7 +184,7 @@ Every feature below exists in the running app, not just in the pitch.
     <tr><td>16</td><td><b>Practical project recommender</b> — role-specific portfolio briefs generated for IT careers</td><td>roadmap phase 3</td></tr>
     <tr><td>17</td><td><b>Skills Atlas</b> — an interactive Malaysia-wide map of training supply, industry demand and the gap between them, in 2D and 3D</td><td><code>#/atlas</code></td></tr>
     <tr><td>18</td><td><b>Employer talent search</b> — the same matching engine, pointed the other way</td><td><code>/employer</code></td></tr>
-    <tr><td>19</td><td><b>Holland Code (RIASEC) interest matching</b> — pick up to three letters, or take the free O*NET Interest Profiler first; roles with a closer Holland Code rank higher (browser demo only)</td><td><code>#/profile</code>, <code>#/careers</code></td></tr>
+    <tr><td>19</td><td><b>Holland Code (RIASEC) interest matching</b> — pick up to three letters, or take the free O*NET Interest Profiler first; roles with a closer Holland Code rank higher (scored by the API, not yet by the employer site)</td><td><code>#/profile</code>, <code>#/careers</code></td></tr>
     <tr><td>20</td><td><b>PDF export</b> — server-generated, print-ready documents in the app's own design language (Manrope type, vector radar chart, no screenshots): a <em>profile overview</em> (skills radar, evidence levels, chosen career, prioritised gaps, roadmap snapshot) and the <em>full roadmap</em> (fit stats, all four phases with checkboxes, course cards, focus skills). PDFs always reflect the current stored state, including task completion</td><td><code>GET /api/me/profile.pdf</code>, <code>GET /api/me/roadmap.pdf</code> · "Download PDF" on <code>#/roadmap</code>, "Export Profile PDF" on <code>#/profile</code></td></tr>
   </tbody>
 </table>
@@ -219,17 +220,21 @@ Two personas carry the demo, chosen to sit on opposite sides of the TVET divide:
 YTL-Hackathon/
 ├── frontend/          Next.js 16 app, static export, both demo sites
 │   ├── app/candidate/     job-seeker shell (header, sidebar, dialogs)
+│   ├── app/login/, app/signup/   Supabase email/password sign-in and sign-up
 │   ├── app/employer/      employer talent search
 │   └── public/js/         the SPA, API client (api.js, config.js), mock careers and skills, Skills Atlas
 ├── backend/           Express 5 API: Supabase Postgres for application data and the course catalogue
 │   ├── src/domain/        pure engine: scoring, roadmap, assessment, resume mapping
 │   ├── src/ai/            rule adapter · ILMU LLM adapter · ILMU resume client · DeepSeek OCR fallback · roadmap planner
 │   ├── src/routes/        thin HTTP layer
-│   ├── src/services/      catalogue cache (Supabase), journeys, training, profile
+│   ├── src/services/      catalogue cache (Supabase), careers, journeys, training, profile, PDF export
+│   ├── src/pdf/           PDF layout and vector radar chart for the exports
 │   ├── src/import/        cleaning and skill keywords for the course import
-│   ├── scripts/           import, translate and skill-mapping tools for the catalogue
+│   ├── scripts/           import, translate and skill-mapping tools for the course and job catalogues
 │   ├── supabase/          catalogue schema, application schema and generated seed SQL
-│   └── test/              95 tests, including prototype-parity assertions
+│   └── test/              101 tests, including prototype-parity assertions
+├── scripts/           generator for the 1,000-job workbook, plus the OpenDOSM snapshot it uses
+├── render.yaml        the single Render web service (API + static frontend)
 ├── slide deck/        the pitch deck (jom-kerja-lah.html)
 └── docs/screenshots/  the ten captures in section 2
 ```
@@ -252,12 +257,13 @@ flowchart TB
 ```
 
 > [!IMPORTANT]
-> **Current state of wiring.** The candidate app now talks to the API. The course catalogue (from
-> Supabase) and each persona's profile, target career, saved pathways and roadmap come from the backend,
-> so **the backend must be running** for the Upskilling Hub and roadmap to work. If it is down the app
-> shows an error with a retry button, not fake data. Career matching, the skills radar, Holland Code and
-> MBTI are still computed in the browser (the backend implements the same career maths, pinned by parity
-> tests), and the employer site still uses its own mock candidates.
+> **Current state of wiring.** The candidate app talks to the API. The course catalogue, the career
+> catalogue (from Supabase) and each persona's profile, MBTI, Holland Code, target career, saved pathways
+> and roadmap come from the backend, so **the backend must be running** for the app to work fully.
+> Careers are ranked by the API (`GET /api/careers?sort=match`), including the Holland Code signal; if
+> that call fails the browser falls back to its 8 fixture careers. If the course API is down the
+> Upskilling Hub shows an error with a retry button, not fake data. The skills radar is still drawn in
+> the browser, and the employer site still uses its own mock candidates.
 
 ---
 
@@ -456,6 +462,23 @@ Every step can be re-run safely. Skill keywords (English and Malay) live in
 `backend/src/import/skill-keywords.js`. If several people share one Supabase project, tell the team before
 re-running a `--write` step, because it changes everyone's data.
 
+### Loading the job catalogue
+
+The 8 curated careers come from the seed. The other 1,000 are illustrative jobs in the same schema,
+generated by [`scripts/generate-jobs-xlsx.py`](scripts/generate-jobs-xlsx.py) with their state
+distribution calibrated to OpenDOSM labour-force data (`scripts/opendosm-lfs-qtr-state.json`). The
+result is [`jobs-catalogue-1000.xlsx`](jobs-catalogue-1000.xlsx) at the repository root, with `Jobs` and
+`Job Requirements` sheets. To load it into Supabase, from `backend/`:
+
+```bash
+npm run jobs:import:xlsx                       # reads ../jobs-catalogue-1000.xlsx
+npm run jobs:import:xlsx -- path/to/jobs.xlsx  # or another workbook in the same layout
+```
+
+The script needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. It has no dry run: it upserts the
+`jobs` rows and replaces their requirements, interest tags, responsibilities, progression, project briefs
+and employers. It expects exactly 1,000 jobs and stops otherwise. Re-running it gives the same result.
+
 ### Optional local SQLite import (offline tool)
 
 This separate tool imports the scraper's 20-column `Courses` worksheet into a local SQLite
@@ -509,7 +532,11 @@ Responses use one envelope: `{ "data": ... , "meta": ... }` or `{ "error": { "co
 | `PUT` | `/me/skills` | ✔ | bulk-upsert evidence scores |
 | `PATCH` | `/me/skills/:skillId` | ✔ | update one score |
 | `PUT` | `/me/interests` | ✔ | replace the interest set |
+| `PUT` | `/me/onboarding` | ✔ | save profile fields, interests and skill scores in one transaction and mark the journey started |
+| `POST` | `/me/profile/sample-reset` | ✔ | restore a demo persona's original sample profile (409 for non-demo users) |
 | `GET` | `/skills` · `/interests` | – | catalogues and the evidence legend |
+| `GET` | `/locations` | – | the list of Malaysian states used by the filters |
+| `GET` | `/providers` | – | training providers keyed by ID |
 | `GET` | `/atlas` | – | seeded skills atlas: clusters and state supply/demand metrics |
 | `GET` | `/atlas/demand` | – | live labour-market demand from OpenDOSM, derived per-state (6-hour cache) |
 | `GET` | `/courses` | – | the whole TVET course catalogue (476 programmes with their offering institutions) |
@@ -581,7 +608,7 @@ changes the published numbers.
 to three letters (Realistic, Investigative, Artistic, Social, Enterprising, Conventional), strongest
 first. Users who do not know their code can open the free
 [O*NET Interest Profiler](https://www.mynextmove.org/explore/ip) from the same section, then come back
-and pick their top three. Each of the eight roles carries its own three-letter code. Letters are
+and pick their top three. Each role carries its own three-letter code (`jobs.holland_code`). Letters are
 weighted 3 / 2 / 1 by rank:
 
 ```
@@ -591,9 +618,11 @@ fit          = round(0.70 × skillsMatch + 0.15 × interestMatch + 0.15 × holla
 
 With no letters selected the original `0.85 / 0.15` formula applies unchanged, so existing demo results
 do not move. When letters are selected, the role card adds a line such as "Holland Code ICE is a 85%
-match with your ICR." The selection is saved with the persona's other preferences. The logic lives in
-`frontend/public/js/app.js` (`hollandMatch`, `compatibility`) and the role codes in
-`frontend/public/js/mock-data.js` (`jobHolland`). The backend API and employer site do not use it yet.
+match with your ICR." The selection is saved to the Supabase profile (`profiles.holland_codes_json`).
+The API computes it in `backend/src/domain/scoring.js` (`hollandMatch`, `compatibility`) when it ranks
+careers. The browser keeps the same logic in `frontend/public/js/app.js` for its fixture fallback and for
+the "Holland Code … match" line, which reads role codes from `frontend/public/js/mock-data.js`
+(`jobHolland`) and so appears only on the 8 curated roles. The employer site does not use it yet.
 
 **Course relevance** sums the priorities of the gaps a programme closes (its skills come from the
 `course_skills` table), then breaks ties on learning mode
@@ -640,23 +669,24 @@ Everything the recommendations are grounded in, counted from the seed:
 |---|---:|---|
 | Skills | **18** | Digital, Technical, Analytical, Communication, Teamwork |
 | Interest clusters | **7** | drives the 15% interest component |
-| Career paths | **8** | each with weighted requirements, responsibilities, progression, project briefs |
+| Career paths | **1,008** | 8 curated in the seed plus 1,000 illustrative jobs from `jobs-catalogue-1000.xlsx`; each with weighted requirements, responsibilities, progression, project briefs |
 | Training institutions | **183** | public and private TVET institutions from the national portal (Supabase) |
 | TVET programmes | **476** | merged from 1,000 portal listings (a sample of about 21,600), with 1,000 institution offerings; English text is machine-translated |
 | Course-skill links | **345** | keyword mapping to the 18 skills; 236 programmes match none |
 | MBTI types | **16** | with generated persona art |
-| Holland (RIASEC) types | **6** | with an illustrative three-letter code on each of the 8 careers (browser demo) |
+| Holland (RIASEC) types | **6** | with an illustrative three-letter code on each career |
 | Demo personas | **2** | Aina (IT diploma) and Amir (SPM + workshop) |
 | Employer candidates | **12** | 10 shared, 2 exclusive |
 | Atlas states / districts | **14 / 158** | official DOSM boundaries |
 | Atlas skill clusters | **10** | semiconductor, software, media, logistics, automotive, energy, hospitality, healthcare, construction, agrotech |
 
-Skills, interests, careers and personas are curated and read-only, seeded from `backend/src/db/seed-data.js` in one transaction with
-`INSERT OR IGNORE` — reruns are safe, and seeding **fails loudly** if any job's requirement weights do
-not sum to 1.0 or a skill reference is missing.
+Skills, interests, the 8 curated careers and personas are read-only, seeded from `backend/src/db/seed-data.js` in one
+transaction. Existing rows are left alone, so reruns are safe, and seeding **fails loudly** if any job's
+requirement weights do not sum to 1.0 or a skill reference is missing. The other 1,000 careers are loaded
+separately (see [Loading the job catalogue](#loading-the-job-catalogue)).
 
 <details>
-<summary><b>The eight career paths</b></summary>
+<summary><b>The eight curated career paths</b></summary>
 
 Junior Data Analyst · Business Intelligence Analyst · Frontend Web Developer · IT Support Technician ·
 Digital Marketing Executive · Operations Coordinator · Automotive Technician · Industrial Maintenance Technician
@@ -689,7 +719,7 @@ memory, so nothing personal is uploaded during the demo.
 cd backend && npm test
 ```
 
-**95 tests, 0 failures.** They run against in-memory SQLite and a built-in 10-course fixture (never a live Supabase project) and cover behavior that could otherwise drift
+**101 tests, 0 failures.** They run against in-memory SQLite and a built-in 10-course fixture (never a live Supabase project) and cover behavior that could otherwise drift
 silently:
 
 | Suite | Guards |
@@ -701,6 +731,11 @@ silently:
 | `ilmu-resume.test.js` | ILMU chat-completions request, local PDF/DOCX text extraction, unreadable documents rejected before any call, busy/unavailable/incomplete provider errors (mocked; no paid API calls) |
 | `deepseek-ocr.test.js` | PDF/DOCX multipart OCR, structured extraction, environment settings, provider errors and incomplete output (mocked provider; no paid API calls) |
 | `import-tvet.test.js` | schema migration preserves references, imports are repeatable and atomic, missing data stays unknown, imported course shapes work in training and roadmaps using an injected test catalogue |
+| `course-ranking.test.js` | ILMU course reranking keeps only catalogue IDs and falls back to the deterministic order |
+| `dosm-demand.test.js` | per-state demand indices derived from OpenDOSM, and a 502 when OpenDOSM is unreachable (mocked) |
+| `export-pdf.test.js` | profile and roadmap PDFs, with and without a chosen career, completed tasks checked off, a clean failure before a roadmap exists |
+| `frontend-contract.test.js` | response shapes the candidate SPA relies on: demo session, onboarding, profile aliases, career cards, frozen roadmap snapshots, sample reset |
+| `postgres-adapter.test.js` | placeholder translation, row and affected counts, commit and rollback in the Postgres adapter used for Supabase |
 
 Parity is the point: the assertions encode the **frontend prototype's** published numbers, so the engine
 and the UI cannot quietly disagree.
@@ -745,8 +780,8 @@ The pitch is stronger when the numbers are trustworthy, so the boundaries are st
 - **Compatibility weights (85/15) and requirement levels are illustrative**, chosen to be defensible rather than derived from a validated labour-market model.
 - **Holland Code is self-reported.** Picks are saved with the Supabase profile, but role codes remain illustrative approximations rather than an official O*NET lookup, and the 70/15/15 weighting is a design choice. The external O*NET test is English only and its result is entered by hand.
 - **Skills Atlas mixes real and synthetic data.** State and district geometry comes from official DOSM/open data; supply, demand, gap, employer and institution figures are synthetic and labelled "Demo data".
-- **No job-board ingestion yet** — careers and their requirements are curated seed data. Only the TVET programmes come from a real export.
-- **The candidate app depends on the API for profiles and saved progress, but not for everything.** Career matching still runs in the browser; MBTI and Holland selections are persisted to the profile in Supabase. Demo resume upload is simulated; guests and registered accounts use live parsing. The employer site is still mock data. If the API is down the Upskilling Hub shows an error.
+- **No job-board ingestion yet.** The 8 curated careers are hand-written; the other 1,000 are generated, illustrative jobs whose state spread is calibrated to OpenDOSM but whose titles, requirements and employers are not real postings. Only the TVET programmes come from a real export.
+- **The candidate app depends on the API for nearly everything.** Careers are ranked by the API; if that call fails the browser falls back to the 8 fixture careers. MBTI and Holland selections are persisted to the profile in Supabase. Demo resume upload is simulated; guests and registered accounts use live parsing. The employer site is still mock data. If the API is down the Upskilling Hub shows an error.
 - Supabase Auth manages account email/password credentials. The app database stores the account ID and candidate profile, not a copy of the password or original resume.
 
 ### Data sources the product is built to use
@@ -766,10 +801,10 @@ The pitch is stronger when the numbers are trustworthy, so the boundaries are st
 | Priority | Work |
 |---|---|
 | **Now** | Import the remaining ~20,000 TVET listings, add IT and business short courses so data and marketing careers get recommendations, and compress the course list (about 570 KB today) |
-| **Next** | Move career matching, Holland Code and MBTI to the API so a profile is the same on every device |
 | **Next** | Semantic skill matching with Sentence Transformers, replacing keyword overlap as the primary signal |
 | **Next** | Ingest MySPIKE/NOSS competencies and MYFutureJobs postings so requirements and demand are live rather than curated |
-| **Later** | Real authentication, cohort dashboards for TVET institutions, RPL (recognition of prior learning) pathways |
+| **Next** | Connect the employer site to the API and the 1,008-job catalogue instead of its mock candidates |
+| **Later** | Cohort dashboards for TVET institutions, RPL (recognition of prior learning) pathways |
 | **Later** | Bahasa Malaysia support — the current NLP is English-only |
 
 ---

@@ -760,10 +760,17 @@ function rankedJobs() {
 
 function rankedCourses(job) {
   const gaps = gapsFor(job).filter(item => item.gap);
-  return courses.map(course => ({
-    ...course,
-    relevance: gaps.filter(item => course.skillIds.includes(item.skillId)).reduce((sum, item) => sum + item.priority, 0)
-  })).sort((a, b) => b.relevance - a.relevance
+  const genericGapSkills = new Set(['communication', 'teamwork', 'reporting', 'troubleshoot']);
+  const roleSpecificGaps = gaps.filter(item => !genericGapSkills.has(item.skillId));
+  const relevantGaps = roleSpecificGaps.length ? roleSpecificGaps : gaps;
+  return courses.map(course => {
+    const matchedGapSkills = relevantGaps.filter(item => course.skillIds.includes(item.skillId));
+    return {
+      ...course,
+      matchedGapSkills: matchedGapSkills.map(item => item.skillId),
+      relevance: matchedGapSkills.reduce((sum, item) => sum + item.priority, 0)
+    };
+  }).sort((a, b) => b.relevance - a.relevance
     || Number(b.mode === profile().mode) - Number(a.mode === profile().mode)
     || Number(courseIn(b, profile().location)) - Number(courseIn(a, profile().location))
     || a.title.localeCompare(b.title));
@@ -884,8 +891,10 @@ function fitRing(fit) {
   return `<div class="fit-ring" title="Profile compatibility (demo)"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/><circle cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="${fit} 100"/></svg><span>${fit}%<span class="sr-only"> profile compatibility (demo)</span></span></div>`;
 }
 
-function miniCourse(course) {
-  return `<article class="mini-course"><span class="tile-icon">${icon('book', 19)}</span><div><h3>${escapeHTML(course.title)}</h3><p>${escapeHTML([courseLevel(course), courseDuration(course)].filter(Boolean).join(' · '))}</p></div><button type="button" class="icon-button" data-action="course" data-value="${escapeHTML(course.id)}" aria-label="View ${escapeHTML(course.title)}">${icon('arrow', 17)}</button></article>`;
+function miniCourse(course, role) {
+  const matchedSkills = course.matchedGapSkills.map(skillName);
+  const reason = `The catalogue links this programme to ${matchedSkills.join(', ')}, a priority gap for ${role.title}.`;
+  return `<article class="mini-course"><span class="tile-icon">${icon('book', 19)}</span><div><h3>${escapeHTML(course.title)}</h3><p>${escapeHTML([courseLevel(course), courseDuration(course)].filter(Boolean).join(' · '))}</p><p class="mini-course-reason">${escapeHTML(reason)}</p></div><button type="button" class="icon-button" data-action="course" data-value="${escapeHTML(course.id)}" aria-label="View ${escapeHTML(course.title)}">${icon('arrow', 17)}</button></article>`;
 }
 
 function dashboardView() {
@@ -895,7 +904,8 @@ function dashboardView() {
   const group = type ? mbtiGroups[type.group] : null;
   const known = skills.filter(skill => score(skill.id) > 0).sort((a, b) => score(b.id) - score(a.id));
   const focus = gapsFor(job).filter(item => item.gap).slice(0, 3);
-  const recs = rankedCourses(job || best).filter(item => item.relevance).slice(0, 2);
+  const recommendationRole = job || best;
+  const recs = rankedCourses(recommendationRole).filter(item => item.relevance).slice(0, 2);
   const progress = roadmapProgress();
   const metrics = [
     ['chart', 'Skills identified', known.length, 'skills', 'Scores above zero'],
@@ -909,7 +919,7 @@ function dashboardView() {
     <div class="dashboard-grid">
       <section class="panel dashboard-panel"><div class="section-head"><h2>Your Skills at a Glance</h2>${goButton('All skills', 'skills', 'plain')}</div>${known.length ? evidenceBars(known.slice(0, 6)) : '<p>Enter evidence in your profile to see your strongest sample skills here.</p>'}</section>
       <section class="panel dashboard-panel top-match"><div class="section-head"><h2>Best Career Match</h2>${fitRing(best.fit)}</div><p class="label">${best.sector}</p><h3>${best.title}</h3><p>${best.summary}</p>${button('View Career', 'role', { value: best.id, mark: 'arrow' })}${notice('Profile compatibility uses illustrative evidence.')}</section>
-      <section class="panel dashboard-panel"><div class="section-head"><h2>Recommended Upskilling</h2>${goButton('Training hub', 'upskilling', 'plain')}</div><p>Examples for ${(job || best).title}.</p>${recs.length ? recs.map(miniCourse).join('') : '<p>No training is suggested for the current evidence gaps.</p>'}</section>
+      <section class="panel dashboard-panel"><div class="section-head"><h2>Recommended Upskilling</h2>${goButton('Training hub', 'upskilling', 'plain')}</div><p>Examples for ${(job || best).title}.</p>${recs.length ? recs.map(course => miniCourse(course, recommendationRole)).join('') : '<p>No training is suggested for the current evidence gaps.</p>'}</section>
       <section class="panel dashboard-panel"><div class="section-head"><h2>Next Step</h2>${goButton('My roadmap', 'roadmap', 'plain')}</div>
         ${progress.next ? `<p class="next-task">${progress.next.title}</p>${bar(progress.percent, 100)}` : `<p>${progress.total ? 'You completed all the tasks in your current roadmap.' : job ? 'Generate a learning roadmap for ' + job.title + '.' : 'Choose a target career to start your learning roadmap.'}</p>`}
         <h3 class="small-heading">Skills to Focus On</h3>${job ? `<div class="chips">${focus.length ? focus.map(item => chip(skillName(item.skillId), true)).join('') : chip('All sample requirements covered')}</div>${goButton('See skill gap', 'gap', 'plain')}` : '<p>Your priority skills will appear after you select a target.</p>'}

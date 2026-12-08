@@ -303,6 +303,7 @@ input[type="checkbox"] { accent-color: var(--orange-ink); width: 17px; height: 1
 .mini-course > div { flex: 1; }
 .mini-course h3 { font-size: 15px; }
 .mini-course p { margin-top: 3px; color: var(--muted); font-size: 12px; }
+.mini-course .mini-course-reason { font-size: 11px; line-height: 1.45; }
 .mini-course .tile-icon { width: 35px; height: 35px; border-radius: 10px; }
 .small-heading { margin: 16px 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .01em; }
 .dashboard-panel .next-task { color: var(--ink); margin-bottom: 9px; }
